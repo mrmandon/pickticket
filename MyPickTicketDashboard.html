@@ -200,6 +200,7 @@ body{background:#fff !important;font-size:11px}
 <h1><span>CNDUIT</span> Pick Ticket Generator</h1>
 <div class="sub">Drop a Packaging Queue 2.0 export to generate zone pick sheets</div>
 </div>
+<button class="btn" onclick="checkForUpdate()">Update</button>
 </div>
 <div class="container">
 <div class="drop-zone" id="dropZone">
@@ -214,7 +215,6 @@ body{background:#fff !important;font-size:11px}
 <button class="btn" onclick="printSelected()">Print Selected</button>
 <button class="btn" onclick="exportExcel()">Export to Excel</button>
 <button class="btn" onclick="clearAllLotArchives();location.reload()">Reset</button>
-<button class="btn" onclick="checkForUpdate()">Update</button>
 <div class="select-controls">
 <a onclick="toggleAll(true)">Select All</a>
 <a onclick="toggleAll(false)">Deselect All</a>
