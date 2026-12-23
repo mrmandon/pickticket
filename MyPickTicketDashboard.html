@@ -1170,16 +1170,14 @@ async function checkForUpdate() {
     const newHtml = await res.text();
     if (!newHtml.includes('<!DOCTYPE html')) throw new Error('Invalid response');
     if (newHtml.length < 1000) throw new Error('Response too short');
-    if (confirm('A newer version is available. Apply it now?')) {
+    if (confirm('A newer version is available. Download it now?')) {
       const blob = new Blob([newHtml], { type: 'text/html' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'MyPickTicketDashboard.html';
       a.click();
-      setTimeout(() => {
-        const openUrl = URL.createObjectURL(blob);
-        window.location.href = openUrl;
-      }, 300);
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      alert('New version downloaded. Open the file from your Downloads folder to use it.');
     }
   } catch (e) {
     alert('Update check failed: ' + e.message);
