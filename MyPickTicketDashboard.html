@@ -229,28 +229,6 @@ body{background:#fff !important;font-size:11px}
 </div>
 <div id="lbContent"></div>
 </div>
-<div class="label-editor" id="labelEditor">
-<h3>Label Text Settings</h3>
-<div class="editor-row">
-<label>Size <input type="number" id="lblSize" value="15" min="6" max="48" onchange="saveLabelSettings()"></label>
-<label>X <input type="number" id="lblX" value="80" min="0" max="600" onchange="saveLabelSettings()"></label>
-<label>Y <input type="number" id="lblY" value="20" min="0" max="800" onchange="saveLabelSettings()"></label>
-</div>
-<div class="editor-row">
-<label>Font
-<select id="lblFont" onchange="saveLabelSettings()">
-<option value="Helvetica">Helvetica</option>
-<option value="HelveticaBold">Helvetica Bold</option>
-<option value="TimesRoman">Times</option>
-<option value="TimesRomanBold">Times Bold</option>
-<option value="Courier">Courier</option>
-<option value="CourierBold">Courier Bold</option>
-</select>
-</label>
-<label>Color <input type="color" id="lblColor" value="#000000" onchange="saveLabelSettings()"></label>
-</div>
-<div class="editor-preview" id="lblPreview">15</div>
-</div>
 </div>
 </div>
 
@@ -1001,41 +979,7 @@ async function processLabels(input, storeId, bamboo) {
   input.value = '';
 }
 
-let labelSettings=JSON.parse(localStorage.getItem("labelSettings")||'{"size":15,"x":80,"y":20,"font":"Helvetica","color":"#000000"}');
-
-function saveLabelSettings(){
-labelSettings={
-size:parseInt(document.getElementById("lblSize").value)||15,
-x:parseInt(document.getElementById("lblX").value)||80,
-y:parseInt(document.getElementById("lblY").value)||20,
-font:document.getElementById("lblFont").value,
-color:document.getElementById("lblColor").value
-};
-localStorage.setItem("labelSettings",JSON.stringify(labelSettings));
-updateLabelPreview();
-}
-
-function updateLabelPreview(){
-const p=document.getElementById("lblPreview");
-if(!p)return;
-p.textContent=labelSettings.size;
-p.style.fontSize=labelSettings.size+"px";
-p.style.fontFamily=labelSettings.font.replace("Bold","").replace("Roman","");
-p.style.fontWeight=labelSettings.font.includes("Bold")?"700":"400";
-p.style.color=labelSettings.color;
-}
-
-function loadLabelSettings(){
-const s=labelSettings;
-if(document.getElementById("lblSize")){
-document.getElementById("lblSize").value=s.size;
-document.getElementById("lblX").value=s.x;
-document.getElementById("lblY").value=s.y;
-document.getElementById("lblFont").value=s.font;
-document.getElementById("lblColor").value=s.color;
-updateLabelPreview();
-}
-}
+const labelSettings={size:26,x:80,y:15,font:"TimesRomanBold",color:"#000000"};
 
 async function generateFilledLabels(arrayBuffer, storeId, pageLots) {
   const { PDFDocument, rgb } = PDFLib;
@@ -1212,7 +1156,6 @@ let today=new Date().toISOString().slice(0,10).replace(/-/g,"");
 XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 }
 renderLeaderboard();
-loadLabelSettings();
 
 // Remote config — set these after uploading to GitHub
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
