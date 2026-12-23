@@ -1230,9 +1230,9 @@ async function checkForUpdate() {
       return;
     }
     if (confirm('A newer version is available. Apply it now?')) {
-      document.open();
-      document.write(newHtml);
-      document.close();
+      const blob = new Blob([newHtml], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      location.href = url;
     }
   } catch (e) {
     alert('Update check failed: ' + e.message);
