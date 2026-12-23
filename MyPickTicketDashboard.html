@@ -1164,17 +1164,16 @@ const REMOTE_STATUS = 'status.txt';
 
 async function checkForUpdate() {
   try {
-    const res = await fetch(REMOTE_BASE + REMOTE_FILE, { cache: 'no-store' });
+    const url = REMOTE_BASE + REMOTE_FILE + '?t=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('Could not reach update source');
     const newHtml = await res.text();
     if (!newHtml.includes('<!DOCTYPE html')) throw new Error('Invalid response');
-    if (newHtml === document.documentElement.outerHTML) {
-      alert('You already have the latest version.');
-      return;
-    }
+    if (newHtml.length < 1000) throw new Error('Response too short');
     if (confirm('A newer version is available. Apply it now?')) {
-      const dataUrl = 'data:text/html;charset=utf-8,' + encodeURIComponent(newHtml);
-      location.replace(dataUrl);
+      document.open();
+      document.write(newHtml);
+      document.close();
     }
   } catch (e) {
     alert('Update check failed: ' + e.message);
