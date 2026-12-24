@@ -44,33 +44,23 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .pick-sheet{background:var(--surface);border-radius:8px;padding:16px;margin-bottom:16px}
 .store-grid{display:flex;flex-direction:column;gap:4px}
 .store-card{border:1px solid var(--surface2);border-radius:6px;overflow:hidden}
-.store-row{display:flex;align-items:center;padding:6px 10px;gap:8px;cursor:pointer;background:var(--surface2);transition:background 0.1s;user-select:none;flex-wrap:nowrap}
-.store-name{font-weight:700;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.store-bamboo{font-family:var(--mono);font-size:11px;color:var(--teal);flex-shrink:0;width:100px;text-align:center;user-select:text;cursor:text;padding:2px 4px;border-radius:3px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px}
-.store-ship{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
-.store-delivery{font-size:11px;color:var(--muted);flex-shrink:0;width:60px;text-align:center}
-.store-lines{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
-.store-units{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
-.store-boxes{font-family:var(--mono);font-size:11px;color:var(--teal);flex-shrink:0;width:50px;text-align:center}
-.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;flex-shrink:0;text-transform:uppercase;letter-spacing:0.5px;width:52px;text-align:center}
-.col-headers{display:flex;align-items:center;padding:6px 10px;gap:8px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--surface2);margin-bottom:2px;font-weight:600}
-.col-headers span{flex-shrink:0}
-.col-headers .ch-check{width:16px}
-.col-headers .ch-name{flex:1}
-.col-headers .ch-bamboo{width:100px;text-align:center}
-.col-headers .ch-ship{width:50px;text-align:center}
-.col-headers .ch-delivery{width:60px;text-align:center}
-.col-headers .ch-lines{width:50px;text-align:center}
-.col-headers .ch-units{width:50px;text-align:center}
-.col-headers .ch-boxes{width:50px;text-align:center}
-.col-headers .ch-diff{width:52px;text-align:center}
-.col-headers .ch-timer{width:auto;flex:0 0 110px}
-.col-headers .ch-arrow{width:16px}
-.store-delivery{font-size:10px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
-.store-lines{font-family:var(--mono);font-size:10px;color:var(--muted);flex-shrink:0;width:36px;text-align:center}
-.store-units{font-family:var(--mono);font-size:10px;color:var(--muted);flex-shrink:0;width:40px;text-align:center}
-.store-boxes{font-family:var(--mono);font-size:10px;color:var(--teal);flex-shrink:0;width:36px;text-align:center}
-.badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;flex-shrink:0;text-transform:uppercase;letter-spacing:0.3px;width:44px;text-align:center}
+.store-row{display:grid;grid-template-columns:16px 1fr 110px 50px 60px 50px 50px 50px 52px auto 16px;align-items:center;padding:6px 10px;gap:6px;cursor:pointer;background:var(--surface2);transition:background 0.1s;user-select:none}
+.store-name{font-weight:700;font-size:13px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-bamboo{font-family:var(--mono);font-size:11px;color:var(--teal);text-align:center;user-select:text;cursor:text;padding:2px 4px;border-radius:3px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.store-ship{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-delivery{font-size:11px;color:var(--muted);text-align:center}
+.store-lines{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-units{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-boxes{font-family:var(--mono);font-size:11px;color:var(--teal);text-align:center}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;text-transform:uppercase;letter-spacing:0.5px;text-align:center}
+.col-headers{display:grid;grid-template-columns:16px 1fr 110px 50px 60px 50px 50px 50px 52px auto 16px;align-items:center;padding:6px 10px;gap:6px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--surface2);margin-bottom:2px;font-weight:600}
+.col-headers span{text-align:center}
+.col-headers .ch-name{text-align:left}
+.store-delivery{font-size:11px;color:var(--muted);text-align:center}
+.store-lines{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-units{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-boxes{font-family:var(--mono);font-size:11px;color:var(--teal);text-align:center}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;text-transform:uppercase;letter-spacing:0.5px;text-align:center}
 .timer-controls{display:flex;gap:2px;align-items:center;flex-shrink:0;width:auto;justify-content:flex-end}
 .timer-btn{padding:2px 6px;font-size:10px;font-weight:600;border-radius:3px;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer;font-family:var(--font)}
 .container{max-width:100%;margin:0 auto;padding:16px 12px}
@@ -83,11 +73,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .lot-cell{position:relative;display:inline-flex;align-items:center;gap:4px}
 .copy-btn:hover{background:#4550d0}
 .copy-btn:active{transform:scale(0.95)}
-.store-ship{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
-.store-delivery{font-size:11px;color:var(--muted);flex-shrink:0;width:60px;text-align:center}
-.store-lines{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
-.store-units{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
-.store-boxes{font-family:var(--mono);font-size:11px;color:var(--teal);flex-shrink:0;width:50px;text-align:center}
+.store-ship{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-delivery{font-size:11px;color:var(--muted);text-align:center}
+.store-lines{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-units{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
+.store-boxes{font-family:var(--mono);font-size:11px;color:var(--teal);text-align:center}
 .ship-date-header{padding:8px 12px;font-size:12px;font-weight:700;color:var(--brand);border-bottom:1px solid var(--brand);margin-top:12px;margin-bottom:4px;font-family:var(--mono)}
 .ship-date-header:first-child{margin-top:0}
 .badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;flex-shrink:0;text-transform:uppercase;letter-spacing:0.5px;width:52px;text-align:center}
@@ -102,19 +92,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .select-controls a{color:var(--brand);cursor:pointer;text-decoration:none;font-weight:600}
 .select-controls a:hover{text-decoration:underline}
 .select-controls .count-label{font-family:var(--mono);font-size:12px}
-.col-headers{display:flex;align-items:center;padding:6px 10px;gap:8px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--surface2);margin-bottom:2px;font-weight:600}
-.col-headers span{flex-shrink:0}
-.col-headers .ch-check{width:16px}
-.col-headers .ch-name{flex:1}
-.col-headers .ch-bamboo{width:100px;text-align:center}
-.col-headers .ch-ship{width:50px;text-align:center}
-.col-headers .ch-delivery{width:60px;text-align:center}
-.col-headers .ch-lines{width:50px;text-align:center}
-.col-headers .ch-units{width:50px;text-align:center}
-.col-headers .ch-boxes{width:50px;text-align:center}
-.col-headers .ch-diff{width:52px;text-align:center}
-.col-headers .ch-timer{width:auto;flex:0 0 110px}
-.col-headers .ch-arrow{width:16px}
+.col-headers{display:grid;grid-template-columns:16px 1fr 110px 50px 60px 50px 50px 50px 52px auto 16px;align-items:center;padding:6px 10px;gap:6px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--surface2);margin-bottom:2px;font-weight:600}
+.col-headers span{text-align:center}
+.col-headers .ch-name{text-align:left}
 .pick-table{width:100%;border-collapse:collapse;font-size:12px}
 .pick-table tbody tr{cursor:pointer}
 .pick-table tbody tr:hover{background:rgba(88,99,248,0.18)}
@@ -604,7 +584,7 @@ let storeGroups=buildStoreGroups(items);
 let html=`<div class="pick-sheet">`;
 html+=`<div class="print-header">${zone} Zone — Pick Sheet</div>`;
 html+=`<div class="print-date">Generated: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()} | ${items.length} line items | ${storeGroups.length} orders</div>`;
-html+=`<div class="col-headers"><span class="ch-check"></span><span class="ch-name">Store</span><span class="ch-bamboo">Order</span><span class="ch-ship">Ship</span><span class="ch-delivery">Transit</span><span class="ch-lines">Lines</span><span class="ch-units">Units</span><span class="ch-boxes">Boxes</span><span class="ch-diff">Diff</span><span class="ch-timer"></span><span class="ch-arrow"></span></div>`;
+html+=`<div class="store-card" style="border-color:transparent;background:transparent;margin-bottom:4px"><div class="col-headers"><span class="ch-check"></span><span class="ch-name">Store</span><span class="ch-bamboo">Order</span><span class="ch-ship">Ship</span><span class="ch-delivery">Transit</span><span class="ch-lines">Lines</span><span class="ch-units">Units</span><span class="ch-boxes">Boxes</span><span class="ch-diff">Diff</span><span class="ch-timer"></span><span class="ch-arrow"></span></div></div>`;
 html+=`<div class="store-grid">`;
 
 let lastShipDate="";
