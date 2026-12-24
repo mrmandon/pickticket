@@ -1176,8 +1176,10 @@ async function checkForUpdate() {
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error('Could not reach update source');
     const newHtml = await res.text();
-    if (!newHtml.includes('<!DOCTYPE html')) throw new Error('Invalid response');
-    if (newHtml.length < 1000) throw new Error('Response too short');
+    if (!newHtml.includes('<!DOCTYPE') && !newHtml.includes('<html')) {
+      throw new Error('Invalid response (got ' + newHtml.slice(0, 80).replace(/\n/g, ' ') + ')');
+    }
+    if (newHtml.length < 500) throw new Error('Response too short');
     if (confirm('A newer version is available. Download it now?')) {
       const blob = new Blob([newHtml], { type: 'text/html' });
       const a = document.createElement('a');
