@@ -1182,7 +1182,18 @@ async function checkRemoteStatus() {
     const status = (await res.text()).trim().toLowerCase();
     if (status === 'off' || status === 'disabled') {
       localStorage.clear();
-      document.body.innerHTML = '<div style="padding:40px;font-family:sans-serif;color:#ccc;background:#111;height:100vh">This tool is no longer available.</div>';
+      document.body.innerHTML = '<div style="padding:40px;font-family:sans-serif;color:#ccc;background:#111;height:100vh;display:flex;align-items:center;justify-content:center">This tool is no longer available.</div>';
+      const revive = setInterval(async () => {
+        try {
+          const r = await fetch(REMOTE_BASE + REMOTE_STATUS + '?t=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) return;
+          const s = (await r.text()).trim().toLowerCase();
+          if (s === 'ok' || s === 'active' || s === 'on') {
+            clearInterval(revive);
+            location.reload();
+          }
+        } catch (e) {}
+      }, 15000);
     }
   } catch (e) {}
 }
