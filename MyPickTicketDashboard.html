@@ -1,1 +1,1209 @@
- 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNDUIT Pick Ticket Generator</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#171D1C;--surface:#1E2524;--surface2:#263230;--brand:#5863F8;--teal:#16BAC5;--light:#EFE9F4;--text:#E8E6E3;--muted:#9A9A9A;--red:#DF2F4A;--green:#00C875;--orange:#F7941D;--font:'Inter',sans-serif;--mono:'Space Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:var(--surface);border-bottom:2px solid var(--brand);padding:20px 32px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:22px;font-weight:700;letter-spacing:-0.5px}
+.header h1 span{color:var(--brand)}
+.header .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.container{max-width:1200px;margin:0 auto;padding:24px 32px}
+.drop-zone{border:2px dashed var(--brand);border-radius:12px;padding:48px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:24px;background:var(--surface)}
+.drop-zone:hover,.drop-zone.drag-over{background:var(--surface2);border-color:var(--teal)}
+.drop-zone h3{font-size:16px;margin-bottom:8px}
+.drop-zone p{font-size:13px;color:var(--muted)}
+.drop-zone input{display:none}
+.drop-zone.compact{padding:16px;margin-bottom:16px}
+.drop-zone.compact h3{font-size:13px;margin-bottom:2px}
+.drop-zone.compact p{font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--surface);border-radius:8px;padding:14px 16px;border-left:3px solid var(--brand)}
+.stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+.stat .value{font-size:24px;font-weight:700;margin-top:4px}
+.stat .detail{font-size:12px;color:var(--muted);margin-top:2px}
+.zone-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.zone-tab{padding:8px 16px;border-radius:6px;background:var(--surface);border:1px solid transparent;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.15s}
+.zone-tab:hover{border-color:var(--brand)}
+.zone-tab.active{background:var(--brand);color:#fff}
+.zone-tab .count{font-size:11px;opacity:0.7;margin-left:4px}
+.btn{padding:8px 16px;border-radius:6px;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer;font-size:13px;font-weight:600;font-family:var(--font);transition:all 0.15s}
+.btn:hover{background:var(--brand);color:#fff}
+.btn-row{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.pick-sheet{background:var(--surface);border-radius:8px;padding:16px;margin-bottom:16px}
+.store-grid{display:flex;flex-direction:column;gap:4px}
+.store-card{border:1px solid var(--surface2);border-radius:6px;overflow:hidden}
+.store-row{display:flex;align-items:center;padding:6px 10px;gap:8px;cursor:pointer;background:var(--surface2);transition:background 0.1s;user-select:none;flex-wrap:nowrap}
+.store-name{font-weight:700;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-bamboo{font-family:var(--mono);font-size:11px;color:var(--teal);flex-shrink:0;width:100px;text-align:center;user-select:text;cursor:text;padding:2px 4px;border-radius:3px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:2px}
+.store-ship{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
+.store-delivery{font-size:11px;color:var(--muted);flex-shrink:0;width:60px;text-align:center}
+.store-lines{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
+.store-units{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
+.store-boxes{font-family:var(--mono);font-size:11px;color:var(--teal);flex-shrink:0;width:50px;text-align:center}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;flex-shrink:0;text-transform:uppercase;letter-spacing:0.5px;width:52px;text-align:center}
+.col-headers{display:flex;align-items:center;padding:6px 10px;gap:8px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--surface2);margin-bottom:2px;font-weight:600}
+.col-headers span{flex-shrink:0}
+.col-headers .ch-check{width:16px}
+.col-headers .ch-name{flex:1}
+.col-headers .ch-bamboo{width:100px;text-align:center}
+.col-headers .ch-ship{width:50px;text-align:center}
+.col-headers .ch-delivery{width:60px;text-align:center}
+.col-headers .ch-lines{width:50px;text-align:center}
+.col-headers .ch-units{width:50px;text-align:center}
+.col-headers .ch-boxes{width:50px;text-align:center}
+.col-headers .ch-diff{width:52px;text-align:center}
+.col-headers .ch-timer{width:auto;flex:0 0 110px}
+.col-headers .ch-arrow{width:16px}
+.store-delivery{font-size:10px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
+.store-lines{font-family:var(--mono);font-size:10px;color:var(--muted);flex-shrink:0;width:36px;text-align:center}
+.store-units{font-family:var(--mono);font-size:10px;color:var(--muted);flex-shrink:0;width:40px;text-align:center}
+.store-boxes{font-family:var(--mono);font-size:10px;color:var(--teal);flex-shrink:0;width:36px;text-align:center}
+.badge{font-size:9px;font-weight:700;padding:2px 6px;border-radius:10px;flex-shrink:0;text-transform:uppercase;letter-spacing:0.3px;width:44px;text-align:center}
+.timer-controls{display:flex;gap:2px;align-items:center;flex-shrink:0;width:auto;justify-content:flex-end}
+.timer-btn{padding:2px 6px;font-size:10px;font-weight:600;border-radius:3px;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer;font-family:var(--font)}
+.container{max-width:100%;margin:0 auto;padding:16px 12px}
+.store-row:hover{background:#2a3836}
+.store-check{width:16px;height:16px;accent-color:var(--brand);cursor:pointer;flex-shrink:0}
+.store-name{font-weight:700;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.store-bamboo:hover{background:rgba(22,186,197,0.15)}
+.copy-btn{opacity:0;background:var(--brand);color:#fff;border:none;border-radius:3px;padding:1px 5px;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--font);transition:opacity 0.15s;line-height:1}
+.store-bamboo:hover .copy-btn,.lot-cell:hover .copy-btn{opacity:1}
+.lot-cell{position:relative;display:inline-flex;align-items:center;gap:4px}
+.copy-btn:hover{background:#4550d0}
+.copy-btn:active{transform:scale(0.95)}
+.store-ship{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
+.store-delivery{font-size:11px;color:var(--muted);flex-shrink:0;width:60px;text-align:center}
+.store-lines{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
+.store-units{font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;width:50px;text-align:center}
+.store-boxes{font-family:var(--mono);font-size:11px;color:var(--teal);flex-shrink:0;width:50px;text-align:center}
+.ship-date-header{padding:8px 12px;font-size:12px;font-weight:700;color:var(--brand);border-bottom:1px solid var(--brand);margin-top:12px;margin-bottom:4px;font-family:var(--mono)}
+.ship-date-header:first-child{margin-top:0}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;flex-shrink:0;text-transform:uppercase;letter-spacing:0.5px;width:52px;text-align:center}
+.badge-easy{background:rgba(0,200,117,0.15);color:var(--green)}
+.badge-medium{background:rgba(247,148,29,0.15);color:var(--orange)}
+.badge-hard{background:rgba(223,47,74,0.15);color:var(--red)}
+.expand-arrow{font-size:10px;color:var(--muted);flex-shrink:0;width:16px;text-align:center;transition:transform 0.15s}
+.expand-arrow.open{transform:rotate(90deg)}
+.store-detail{display:none;border-top:1px solid #333}
+.store-detail.open{display:block}
+.select-controls{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
+.select-controls a{color:var(--brand);cursor:pointer;text-decoration:none;font-weight:600}
+.select-controls a:hover{text-decoration:underline}
+.select-controls .count-label{font-family:var(--mono);font-size:12px}
+.col-headers{display:flex;align-items:center;padding:6px 10px;gap:8px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--surface2);margin-bottom:2px;font-weight:600}
+.col-headers span{flex-shrink:0}
+.col-headers .ch-check{width:16px}
+.col-headers .ch-name{flex:1}
+.col-headers .ch-bamboo{width:100px;text-align:center}
+.col-headers .ch-ship{width:50px;text-align:center}
+.col-headers .ch-delivery{width:60px;text-align:center}
+.col-headers .ch-lines{width:50px;text-align:center}
+.col-headers .ch-units{width:50px;text-align:center}
+.col-headers .ch-boxes{width:50px;text-align:center}
+.col-headers .ch-diff{width:52px;text-align:center}
+.col-headers .ch-timer{width:auto;flex:0 0 110px}
+.col-headers .ch-arrow{width:16px}
+.pick-table{width:100%;border-collapse:collapse;font-size:12px}
+.pick-table tbody tr{cursor:pointer}
+.pick-table tbody tr:hover{background:rgba(88,99,248,0.18)}
+.pick-table th{text-align:left;padding:5px 10px;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--surface2);font-weight:600}
+.pick-table td{padding:5px 10px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.pick-table tr:last-child td{border-bottom:none}
+.pick-table .qty{text-align:center;font-weight:700;font-family:var(--mono);font-size:13px}
+.pick-table .lot{font-family:var(--mono);font-size:11px;color:var(--teal)}
+.pick-table .issue{color:var(--red);font-weight:700;font-family:var(--mono)}
+.pick-table .cat-label{font-size:11px;color:var(--muted)}
+.lot-tail{font-weight:700;font-size:14px}
+.paste-lots{width:100%;box-sizing:border-box;margin:8px 0;padding:6px 8px;font-size:11px;font-family:var(--mono);background:var(--surface2);color:var(--text);border:1px solid var(--surface2);border-radius:4px;resize:vertical;min-height:40px}
+.paste-lots:focus{outline:none;border-color:var(--brand)}
+.label-upload{margin:8px 0;padding:8px;background:var(--surface2);border-radius:4px}
+.label-upload label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
+.label-upload input{font-size:11px;color:var(--text)}
+.label-status{font-size:11px;color:var(--teal);margin-top:4px}
+.store-card.all-checked .store-row{background:#1a3a2a}
+.store-card.all-checked{border-color:#00C875}
+.store-card.has-ip{border:2px solid var(--red);background:rgba(223,47,74,0.1)}
+.store-card.has-ip .store-row{background:rgba(223,47,74,0.15)}
+.unit-count{font-family:'Roboto',sans-serif;font-weight:700;color:#39FF14}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+.hidden{display:none}
+.timer-controls{display:flex;gap:2px;align-items:center;flex-shrink:0;width:auto;justify-content:flex-end}
+.timer-btn{padding:3px 8px;font-size:11px;font-weight:600;border-radius:4px;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer;font-family:var(--font)}
+.timer-btn:hover{background:var(--brand);color:#fff}
+.timer-btn.pause{border-color:var(--orange);color:var(--orange)}
+.timer-btn.pause:hover{background:var(--orange);color:#fff}
+.timer-btn.clear{border-color:var(--red);color:var(--red)}
+.timer-btn.clear:hover{background:var(--red);color:#fff}
+.timer-display{font-family:var(--mono);font-size:11px;color:var(--teal);min-width:50px;text-align:center}
+.leaderboard{background:var(--surface);border-radius:8px;padding:16px;margin-top:24px}
+.leaderboard h3{font-size:14px;margin-bottom:12px;color:var(--brand)}
+.label-editor{background:var(--surface);border-radius:8px;padding:16px;margin-top:16px}
+.label-editor h3{font-size:14px;margin-bottom:12px;color:var(--brand)}
+.editor-row{display:flex;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.editor-row label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.editor-row input,.editor-row select{background:var(--surface2);color:var(--text);border:1px solid var(--surface2);border-radius:4px;padding:4px 8px;font-size:12px}
+.editor-preview{margin-top:8px;padding:8px;background:var(--surface2);border-radius:4px;font-weight:700;display:inline-block}
+.lb-table{width:100%;border-collapse:collapse;font-size:12px}
+.lb-table th{text-align:left;padding:6px 10px;font-size:10px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--surface2)}
+.lb-table td{padding:6px 10px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.lb-table .lb-time{font-family:var(--mono);font-weight:700;color:var(--teal)}
+.lb-table .lb-units{font-family:var(--mono);text-align:right}
+.lb-row{position:relative}
+.lb-del{position:absolute;right:8px;top:50%;transform:translateY(-50%);opacity:0;background:var(--red);color:#fff;border:none;border-radius:3px;width:18px;height:18px;font-size:11px;font-weight:700;cursor:pointer;line-height:1;transition:opacity 0.15s}
+.lb-row:hover .lb-del{opacity:1}
+.lb-del:hover{background:#c00}
+.lb-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lb-header h3{margin:0}
+.clear-board-btn{padding:4px 10px;font-size:11px;font-weight:600;border-radius:4px;border:1px solid var(--red);background:transparent;color:var(--red);cursor:pointer;font-family:var(--font)}
+.clear-board-btn:hover{background:var(--red);color:#fff}
+.lb-empty{color:var(--muted);font-size:13px;padding:12px 0}
+
+@page{margin:0.4in;margin-top:0.3in;margin-bottom:0.3in}
+@media print{
+*{color:#000 !important;background:#fff !important;border-color:#ccc !important}
+body{background:#fff !important;font-size:11px}
+.header,.drop-zone,.stats,.zone-tabs,.btn-row,.no-print,.store-check,.select-controls,.col-headers,.expand-arrow,.store-boxes,.ship-date-check,.copy-btn,.timer-controls,.leaderboard,.paste-lots,.label-upload{display:none !important}
+.store-card[style*="display: none"]{display:none !important}
+.store-card.print-hide{display:none !important}
+.container{max-width:100%;padding:0;margin:0}
+.pick-sheet{padding:0;border:none;box-shadow:none}
+.store-card{break-inside:avoid;margin-bottom:8px;border:1px solid #999}
+.store-row{padding:6px 10px;cursor:default}
+.store-detail{display:block !important}
+.pick-table{font-size:10px}
+.pick-table th{font-size:9px;padding:4px 6px;background:#f0f0f0 !important}
+.pick-table td{padding:4px 6px}
+.pick-table .qty{font-size:12px}
+.pick-table .lot{color:#000 !important}
+.pick-table .issue{color:#c00 !important}
+.lot-tail{font-weight:700 !important;font-size:14px !important}
+.unit-count{font-family:inherit !important;font-weight:inherit !important;color:#000 !important}
+.line-check{-webkit-appearance:none;appearance:none;width:14px;height:14px;border:1.5px solid #000 !important;border-radius:2px;background:#fff !important;display:inline-block;vertical-align:middle}
+.store-card.all-checked .store-row{background:#fff !important}
+.store-card.has-ip{border:2px solid #c00 !important;background:#ffe0e0 !important}
+.store-card.has-ip .store-row{background:#ffe0e0 !important}
+.badge{border:1px solid #000;background:transparent !important}
+.print-header{display:block !important;font-size:16px;font-weight:700;margin-bottom:4px;padding-bottom:4px;border-bottom:2px solid #000}
+.print-date{display:block !important;font-size:10px;margin-bottom:10px;color:#666 !important}
+.check-box{width:14px;height:14px;border:1.5px solid #000;display:inline-block;border-radius:2px}
+}
+.print-header,.print-date{display:none}
+</style>
+</head>
+<body>
+<div class="header">
+<div>
+<h1><span>CNDUIT</span> Pick Ticket Generator</h1>
+<div class="sub">Drop a Packaging Queue 2.0 export to generate zone pick sheets</div>
+</div>
+<button class="btn" onclick="checkForUpdate()">Update</button>
+</div>
+<div class="container">
+<div class="drop-zone" id="dropZone">
+<h3>Drop Packaging Queue 2.0 Export Here</h3>
+<p>Monday.com board export (.xlsx) — full board, filtered to today's ship dates and forward</p>
+<input type="file" id="fileInput" accept=".xlsx,.xls">
+</div>
+<div id="output" class="hidden">
+<div class="stats" id="statsRow"></div>
+<div class="zone-tabs" id="zoneTabs"></div>
+<div class="btn-row">
+<button class="btn" onclick="printSelected()">Print Selected</button>
+<button class="btn" onclick="exportExcel()">Export to Excel</button>
+<button class="btn" onclick="clearAllLotArchives();location.reload()">Reset</button>
+<div class="select-controls">
+<a onclick="toggleAll(true)">Select All</a>
+<a onclick="toggleAll(false)">Deselect All</a>
+<span class="count-label" id="selectedCount"></span>
+</div>
+</div>
+<div id="sheetContainer"></div>
+<div class="leaderboard" id="leaderboard">
+<div class="lb-header">
+<h3>Order Leaderboard</h3>
+<button class="clear-board-btn" onclick="clearLeaderboard()">Clear Board</button>
+</div>
+<div id="lbContent"></div>
+</div>
+</div>
+</div>
+
+<script>
+// zone mappings from the monday board
+const ZONE_MAP={
+"Mama J's Flower":"Flower","Collective Flower":"Flower","Hustler's Ambition Flower":"Flower","Hustler's Ambition Micros":"Flower","Tyson 2.0 Flower":"Flower","Clout King Flower":"Flower","Clout King Cloutlettes (Mini Buds)":"Flower",
+"Mama J's - 1G Preroll Packs":"Joints","Hustler's Ambition Preroll Packs":"Joints","Hustler's Ambition - 0.5g Preroll Packs":"Joints","Mama J's - Flower Preroll Packs":"Joints","Mama J's - Bubble Hash Preroll Packs":"Joints","Collective - 1G Straights":"Joints","The Collective - 1G RollPro":"Joints","Tyson 2.0 - Flower Preroll Packs":"Joints","Hustler's Ambition Terp Infused Prerolls":"Joints","Clout King Flower Prerolls":"Joints","Clout King Bubble Hash Infused Prerolls":"Joints",
+"Hustler's Ambition Cartridges":"Vape / Concentrate","Hustler's Ambition Distillate Cartridges":"Vape / Concentrate","Hustler's Ambition Disposable":"Vape / Concentrate","Hustler's Ambition Distillate Disposable":"Vape / Concentrate","Hustler's Ambition Cured Resin Cartridges":"Vape / Concentrate","Hustler's Ambition Cured Resin Disposables":"Vape / Concentrate","mama J's Live Resin Cartridge":"Vape / Concentrate","mama J's Live Resin Disposable":"Vape / Concentrate","Stratus Live Resin Cartridge":"Vape / Concentrate","Stratus Live Resin Disposable":"Vape / Concentrate","Collective Distillate Carts":"Vape / Concentrate","Collective Distillate Disposables":"Vape / Concentrate","Tyson 2.0 Distillate Cartridges":"Vape / Concentrate","Tyson 2.0 Ceramic Distillate Cartridges":"Vape / Concentrate","Hustler's Ambition Wax":"Vape / Concentrate","Mama J's Concentrates":"Vape / Concentrate","Clout King Live Resin Disposable":"Vape / Concentrate",
+"Mama J's Hash Rosin":"Rosin","Collective Rosin":"Rosin"
+};
+
+const VAPE_SHELF_ORDER=["Hustler's Ambition Cartridges","Hustler's Ambition Distillate Cartridges","Hustler's Ambition Disposable","Hustler's Ambition Distillate Disposable","Hustler's Ambition Cured Resin Cartridges","Hustler's Ambition Cured Resin Disposables","mama J's Live Resin Cartridge","mama J's Live Resin Disposable","Stratus Live Resin Cartridge","Stratus Live Resin Disposable","Collective Distillate Carts","Collective Distillate Disposables","Clout King Live Resin Disposable","Tyson 2.0 Distillate Cartridges","Tyson 2.0 Ceramic Distillate Cartridges","Hustler's Ambition Wax","Mama J's Concentrates"];
+
+const FLOWER_BRAND_ORDER=["Mama J's Flower","Collective Flower","Hustler's Ambition Flower","Hustler's Ambition Micros","Tyson 2.0 Flower","Clout King Flower","Clout King Cloutlettes (Mini Buds)"];
+const FLOWER_SIZE_ORDER=["28g","14g","7g","8g","3.5g"];
+function flowerSortKey(cat,size){
+let brandIdx=FLOWER_BRAND_ORDER.indexOf(cat);
+if(brandIdx<0)brandIdx=99;
+if(cat==="Hustler's Ambition Micros"||cat==="Clout King Cloutlettes (Mini Buds)"){return brandIdx*100}
+let sizeIdx=FLOWER_SIZE_ORDER.indexOf(size);
+if(sizeIdx<0)sizeIdx=99;
+return brandIdx*100+sizeIdx;
+}
+
+const ROSIN_ORDER=["Mama J's Hash Rosin","Collective Rosin"];
+
+const DELIVERY_ORDER={"Tyler":1,"Lifted":2,"Terpene":3};
+const VAPE_CATS=new Set(["Hustler's Ambition Cartridges","Hustler's Ambition Distillate Cartridges","Hustler's Ambition Disposable","Hustler's Ambition Distillate Disposable","Hustler's Ambition Cured Resin Cartridges","Hustler's Ambition Cured Resin Disposables","mama J's Live Resin Cartridge","mama J's Live Resin Disposable","Stratus Live Resin Cartridge","Stratus Live Resin Disposable","Collective Distillate Carts","Collective Distillate Disposables","Clout King Live Resin Disposable","Tyson 2.0 Distillate Cartridges","Tyson 2.0 Ceramic Distillate Cartridges"]);
+const CONC_CATS=new Set(["Hustler's Ambition Wax","Mama J's Concentrates"]);
+
+const LOT_PATTERN=/^(\d+-\s*)?WA\d+\.IN\w+$/;
+const SPLIT_LOT_PATTERN=/WA\d+\.IN\w+/g;
+
+function parseLot(raw){
+if(!raw||raw==="None"||raw==="Logistics End Lot #")return{display:"",isIssue:false};
+return{display:raw.trim(),isIssue:false};
+}
+
+// groups we actually care about for picks
+const INCLUDE_GROUPS=["processed","plan for today / in progress","inventory planning","strain swaps","new lot chosen","unprocessed"];
+function isIncludedGroup(g){let gl=g.toLowerCase().trim();return INCLUDE_GROUPS.some(ig=>gl.includes(ig));}
+function isReadyForPickup(g){return g.toLowerCase().trim().includes("ready for pick");}
+function isIssueGroup(g){
+let gl=g.toLowerCase().trim();
+return gl.includes("inventory planning")||gl.includes("strain swaps")||gl.includes("new lot chosen")||gl.includes("unprocessed");
+}
+function isOverrideLotGroup(g){
+let gl=g.toLowerCase().trim();
+return gl.includes("inventory planning")||gl.includes("strain swaps")||gl.includes("new lot chosen");
+}
+const SKIP_CATS=new Set(["Product Category",""]);
+
+let allZoneData={};
+let activeZone="";
+let checkedLineItems=new Set();
+let hasFirstLoad=false;
+let orderTimers={};
+let leaderboard=JSON.parse(localStorage.getItem("pickTicketLeaderboard")||"[]");
+
+function lineItemKey(it){return it.store+"|"+it.bamboo+"|"+it.strain+"|"+it.cat;}
+
+function snapshotChecks(){
+document.querySelectorAll('.line-check:checked').forEach(cb=>{
+let key=cb.dataset.linekey;
+if(key)checkedLineItems.add(key);
+});
+}
+
+function restoreChecks(){
+document.querySelectorAll('.line-check').forEach(cb=>{
+let key=cb.dataset.linekey;
+if(key&&checkedLineItems.has(key)){
+cb.checked=true;
+}
+});
+document.querySelectorAll('.store-card').forEach(card=>{
+let boxes=card.querySelectorAll('.line-check');
+if(boxes.length&&[...boxes].every(cb=>cb.checked)){
+card.classList.add('all-checked');
+}
+});
+}
+
+const dz=document.getElementById("dropZone");
+const fi=document.getElementById("fileInput");
+dz.addEventListener("click",()=>fi.click());
+dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("drag-over")});
+dz.addEventListener("dragleave",()=>dz.classList.remove("drag-over"));
+dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("drag-over");if(e.dataTransfer.files.length)processFile(e.dataTransfer.files[0])});
+fi.addEventListener("change",e=>{if(e.target.files.length)processFile(e.target.files[0])});
+
+function processFile(file){
+const reader=new FileReader();
+reader.onload=function(e){
+const data=new Uint8Array(e.target.result);
+const wb=XLSX.read(data,{type:"array",cellDates:true});
+const ws=wb.Sheets[wb.SheetNames[0]];
+const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false});
+parseAndRender(raw);
+};
+reader.readAsArrayBuffer(file);
+}
+
+function parseAndRender(raw){
+let headerRow=-1;
+let colMap={};
+for(let i=0;i<Math.min(raw.length,10);i++){
+if(!raw[i])continue;
+let row=raw[i];
+if(String(row[0]).trim()==="Name"){
+for(let c=0;c<row.length;c++){
+let h=String(row[c]||"").trim();
+if(h)colMap[h]=c;
+}
+headerRow=i;break;
+}
+}
+if(headerRow<0||!colMap["Product Category"]){alert("Could not find header row. Expected 'Name' and 'Product Category' columns.");return;}
+
+const COL={
+name:colMap["Name"]||0,
+ship:colMap["Ship Date"]!=null?colMap["Ship Date"]:2,
+bamboo:colMap["Bamboo Order Name"]!=null?colMap["Bamboo Order Name"]:3,
+lot:colMap["Logistics End Lot #"]!=null?colMap["Logistics End Lot #"]:8,
+cat:colMap["Product Category"],
+strain:colMap["Strain"]!=null?colMap["Strain"]:17,
+size:colMap["Product Size"]!=null?colMap["Product Size"]:(colMap["Size"]!=null?colMap["Size"]:-1),
+qty:colMap["Quantity"]!=null?colMap["Quantity"]:19,
+delivery:colMap["Delivery Method"]!=null?colMap["Delivery Method"]:27
+};
+
+let currentGroup="Unknown";
+let readyKeys=new Set();
+for(let i=0;i<headerRow;i++){
+if(!raw[i])continue;
+let val=String(raw[i][0]||"").trim();
+if(val&&val!=="Name"&&isIncludedGroup(val)){currentGroup=val;break;}
+}
+let items=[];
+for(let i=headerRow+1;i<raw.length;i++){
+const row=raw[i];
+if(!row||!row[COL.name])continue;
+const name=String(row[COL.name]).trim();
+const cat=String(row[COL.cat]||"").trim();
+const bamboo=String(row[COL.bamboo]||"").trim();
+if(name&&!bamboo&&(!cat||cat==="Product Category"||cat==="")){
+currentGroup=name.trim();continue;
+}
+if(!name||SKIP_CATS.has(cat)||cat==="Product Category")continue;
+const zone=ZONE_MAP[cat];
+if(!zone)continue;
+if(isReadyForPickup(currentGroup)){
+readyKeys.add(lineItemKey({store:name,bamboo,strain:String(row[COL.strain]||"").trim(),cat}));
+continue;
+}
+if(!isIncludedGroup(currentGroup))continue;
+
+let shipRaw=row[COL.ship];
+let shipDate="";
+if(shipRaw){
+if(shipRaw instanceof Date){shipDate=shipRaw.toISOString().slice(0,10)}
+else{
+let s=String(shipRaw).trim();
+if(s.match(/^\d{4}-\d{2}-\d{2}/))shipDate=s.slice(0,10);
+else if(s.match(/^\d{1,2}\/\d{1,2}\/\d{4}/)){let p=s.split("/");shipDate=p[2]+"-"+p[0].padStart(2,"0")+"-"+p[1].padStart(2,"0")}
+else shipDate=s.slice(0,10);
+}
+}
+
+const delivery=String(row[COL.delivery]||"").trim();
+const logistics=String(row[COL.lot]||"").trim();
+const lot=parseLot(logistics);
+const strain=String(row[COL.strain]||"").trim();
+const size=COL.size>=0?String(row[COL.size]||"").trim():"";
+let qty=parseFloat(String(row[COL.qty]||"0").replace(/,/g,""))||0;
+
+let displayQty=qty;
+let qtyLabel="";
+qtyLabel='<span class="unit-count">'+String(Math.round(qty))+'</span>';
+
+let isIssue=isIssueGroup(currentGroup);
+let lotDisplay=isOverrideLotGroup(currentGroup)?"ISSUE":lot.display;
+items.push({store:name,shipDate,delivery,bamboo,cat,zone,strain,size,qty,displayQty,qtyLabel,lot:lotDisplay,isIssue:isIssue,group:currentGroup,_key:""});
+}
+items.forEach(it=>{it._key=lineItemKey(it)});
+
+snapshotChecks();
+
+const zones=["Flower","Joints","Vape / Concentrate","Rosin"];
+let newZoneData={};
+zones.forEach(z=>{newZoneData[z]=items.filter(it=>it.zone===z)});
+
+if(hasFirstLoad){
+zones.forEach(z=>{
+let existing=allZoneData[z]||[];
+let incoming=newZoneData[z]||[];
+let incomingKeys=new Set(incoming.map(it=>it._key));
+let kept=existing.filter(it=>!incomingKeys.has(it._key)&&!readyKeys.has(it._key));
+allZoneData[z]=[...kept,...incoming];
+});
+}else{
+zones.forEach(z=>{allZoneData[z]=newZoneData[z]});
+hasFirstLoad=true;
+}
+
+zones.forEach(z=>{
+let zItems=allZoneData[z];
+zItems.sort((a,b)=>{
+if(a.shipDate!==b.shipDate)return a.shipDate<b.shipDate?-1:1;
+let da=DELIVERY_ORDER[a.delivery]||99,db=DELIVERY_ORDER[b.delivery]||99;
+if(da!==db)return da-db;
+if(a.store!==b.store)return a.store<b.store?-1:1;
+if(a.bamboo!==b.bamboo)return a.bamboo<b.bamboo?-1:1;
+if(z==="Vape / Concentrate"){
+let ia=VAPE_SHELF_ORDER.indexOf(a.cat),ib=VAPE_SHELF_ORDER.indexOf(b.cat);
+if(ia<0)ia=99;if(ib<0)ib=99;
+if(ia!==ib)return ia-ib;
+return a.strain<b.strain?-1:1;
+}
+if(z==="Flower"){
+let fa=flowerSortKey(a.cat,a.size),fb=flowerSortKey(b.cat,b.size);
+if(fa!==fb)return fa-fb;
+return a.strain<b.strain?-1:1;
+}
+if(z==="Rosin"){
+let ra=ROSIN_ORDER.indexOf(a.cat),rb=ROSIN_ORDER.indexOf(b.cat);
+if(ra<0)ra=99;if(rb<0)rb=99;
+if(ra!==rb)return ra-rb;
+return a.strain<b.strain?-1:1;
+}
+if(a.cat!==b.cat)return a.cat<b.cat?-1:1;
+return a.strain<b.strain?-1:1;
+});
+});
+
+let allItems=[];zones.forEach(z=>{allItems.push(...(allZoneData[z]||[]))});
+renderStats(allItems);
+renderTabs(zones);
+activeZone=zones.find(z=>(allZoneData[z]||[]).length>0)||zones[0];
+document.querySelectorAll(".zone-tab").forEach(t=>{if(t.dataset.zone===activeZone)t.classList.add("active")});
+renderSheet(activeZone);
+document.getElementById("output").classList.remove("hidden");
+dz.classList.add("compact");
+restoreChecks();
+}
+
+function renderStats(items){
+const totalItems=items.length;
+const totalStores=new Set(items.map(i=>i.store+"|"+i.shipDate)).size;
+const totalUnits=items.reduce((s,i)=>s+i.qty,0);
+const issues=items.filter(i=>i.isIssue).length;
+const shipDates=[...new Set(items.map(i=>i.shipDate))].sort();
+
+document.getElementById("statsRow").innerHTML=`
+<div class="stat"><div class="label">Line Items</div><div class="value">${totalItems.toLocaleString()}</div></div>
+<div class="stat"><div class="label">Store Orders</div><div class="value">${totalStores}</div></div>
+<div class="stat"><div class="label">Total Units</div><div class="value">${Math.round(totalUnits).toLocaleString()}</div></div>
+<div class="stat" style="border-color:${issues>0?"var(--red)":"var(--green)"}"><div class="label">Lot Issues</div><div class="value">${issues}</div><div class="detail">${issues>0?"Needs resolution":"All clear"}</div></div>
+<div class="stat"><div class="label">Ship Dates</div><div class="value">${shipDates.length}</div><div class="detail">${shipDates[0]||""} → ${shipDates[shipDates.length-1]||""}</div></div>`;
+}
+
+function renderTabs(zones){
+const tabs=document.getElementById("zoneTabs");
+tabs.innerHTML=zones.map(z=>{
+const c=allZoneData[z]?allZoneData[z].length:0;
+return `<div class="zone-tab" data-zone="${z}" onclick="switchZone('${z}')">${z}<span class="count">(${c})</span></div>`;
+}).join("");
+}
+
+function switchZone(z){
+activeZone=z;
+document.querySelectorAll(".zone-tab").forEach(t=>{t.classList.toggle("active",t.dataset.zone===z)});
+renderSheet(z);
+}
+
+function getDifficulty(lineCount){
+if(lineCount<=5)return{label:"Light",cls:"badge-easy"};
+if(lineCount<=12)return{label:"Mod",cls:"badge-medium"};
+return{label:"Heavy",cls:"badge-hard"};
+}
+
+const FLOWER_BOX_CAP={"3.5g":80,"7g":80,"8g":80,"14g":50,"28g":30};
+const JOINT_JAR_CATS=new Set(["Mama J's - 1G Preroll Packs","Hustler's Ambition Preroll Packs"]);
+
+function estimateBoxes(zone,items){
+if(zone==="Vape / Concentrate"){
+let vapeUnits=0,waxUnits=0;
+items.forEach(it=>{
+if(it.cat==="Hustler's Ambition Wax")waxUnits+=it.qty;
+else vapeUnits+=it.qty;
+});
+let boxes=Math.ceil(vapeUnits/200)+Math.ceil(waxUnits/60);
+return Math.max(1,boxes);
+}
+if(zone==="Rosin"){
+let total=items.reduce((s,i)=>s+i.qty,0);
+return Math.max(1,Math.ceil(total/30));
+}
+if(zone==="Flower"){
+let weightG=0;
+items.forEach(it=>{
+let sz=it.size||"";
+let jarW=137;
+if(sz.includes("28"))jarW=358;
+else if(sz.includes("14"))jarW=224;
+else if(sz.includes("7")||sz.includes("8"))jarW=140;
+weightG+=it.qty*jarW;
+});
+return Math.max(1,Math.ceil(weightG/10640));
+}
+if(zone==="Joints"){
+let boxes=0;
+items.forEach(it=>{
+let sz=it.size||"";
+if(sz.includes("28")){boxes+=it.qty/30}
+else{boxes+=it.qty/550}
+});
+return Math.max(1,Math.ceil(boxes));
+}
+return Math.ceil(items.reduce((s,i)=>s+i.qty,0)/100);
+}
+
+function buildStoreGroups(items){
+let groups=[];
+let curKey="",curItems=[];
+items.forEach(it=>{
+let key=it.store+"|"+it.shipDate+"|"+it.delivery+"|"+it.bamboo;
+if(key!==curKey){
+if(curItems.length)groups.push({store:curItems[0].store,shipDate:curItems[0].shipDate,delivery:curItems[0].delivery,bamboo:curItems[0].bamboo,items:[...curItems]});
+curKey=key;curItems=[it];
+}else{curItems.push(it);}
+});
+if(curItems.length)groups.push({store:curItems[0].store,shipDate:curItems[0].shipDate,delivery:curItems[0].delivery,bamboo:curItems[0].bamboo,items:[...curItems]});
+return groups;
+}
+
+function catShort(cat){
+return cat.replace("Clout King","CK").replace("Hustler's Ambition","HA").replace("mama J's","MJ").replace("Mama J's","MJ").replace("Stratus","Stratus").replace("Collective","Coll").replace("Tyson 2.0","Tyson").replace(" Cartridges"," Carts").replace(" Disposable"," Disps").replace(" Disposables"," Disps").replace(" Live Resin Cartridge"," LR Cart").replace(" Live Resin Disposable"," LR Disp").replace(" Cured Resin"," CR").replace(" - 1G Preroll Packs"," 1G PR").replace(" Preroll Packs"," PR").replace(" - 0.5g Preroll Packs"," 0.5g PR").replace(" - Flower Preroll Packs"," Flower PR").replace(" - Bubble Hash Preroll Packs"," BBH PR").replace(" - 1G Straights"," Straights").replace(" - 1G RollPro"," RollPro").replace(" Terp Infused Prerolls"," Terp Inf").replace(" Hash Rosin"," Rosin").replace(" Concentrates"," Conc").replace(" Bubble Hash Infused Prerolls"," BBH Inf PR").replace(" Cloutlettes (Mini Buds)"," Minis").replace(" Flower Prerolls"," Flwr PR").replace("Flower","Flwr").replace(" Micros","Micros");
+}
+
+function fmtLot(lot){
+if(!lot||lot==="ISSUE"||lot.length<=4)return lot;
+let prefix=lot.slice(0,-4);
+let tail=lot.slice(-4);
+return prefix+'<span class="lot-tail">'+tail+'</span>';
+}
+
+function toggleDetail(idx){
+let detail=document.getElementById("detail-"+idx);
+let arrow=document.getElementById("arrow-"+idx);
+if(detail){
+detail.classList.toggle("open");
+arrow.classList.toggle("open");
+}
+}
+
+function renderSheet(zone){
+const items=allZoneData[zone]||[];
+const container=document.getElementById("sheetContainer");
+if(!items.length){container.innerHTML=`<div class="pick-sheet"><div class="empty">No items for ${zone} zone</div></div>`;return;}
+
+let storeGroups=buildStoreGroups(items);
+
+let html=`<div class="pick-sheet">`;
+html+=`<div class="print-header">${zone} Zone — Pick Sheet</div>`;
+html+=`<div class="print-date">Generated: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()} | ${items.length} line items | ${storeGroups.length} orders</div>`;
+html+=`<div class="col-headers"><span class="ch-check"></span><span class="ch-name">Store</span><span class="ch-bamboo">Order</span><span class="ch-ship">Ship</span><span class="ch-delivery">Transit</span><span class="ch-lines">Lines</span><span class="ch-units">Units</span><span class="ch-boxes">Boxes</span><span class="ch-diff">Diff</span><span class="ch-timer"></span><span class="ch-arrow"></span></div>`;
+html+=`<div class="store-grid">`;
+
+let lastShipDate="";
+storeGroups.forEach((sg,idx)=>{
+let shipDisplay=sg.shipDate;
+try{let d=new Date(sg.shipDate+"T12:00:00");let days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];shipDisplay=days[d.getDay()]+" "+(d.getMonth()+1)+"/"+d.getDate()}catch(e){}
+let shipShort=sg.shipDate;
+try{let d=new Date(sg.shipDate+"T12:00:00");shipShort=(d.getMonth()+1)+"/"+d.getDate()}catch(e){}
+
+if(sg.shipDate!==lastShipDate){
+let dateOrders=storeGroups.filter(g=>g.shipDate===sg.shipDate);
+let dateUnits=dateOrders.reduce((s,g)=>s+g.items.reduce((ss,i)=>ss+i.qty,0),0);
+html+=`<div class="ship-date-header"><input type="checkbox" class="store-check ship-date-check" checked onclick="event.stopPropagation();toggleShipDate('${sg.shipDate}',this.checked)"> Ship ${shipDisplay} — ${dateOrders.length} orders, ${Math.round(dateUnits).toLocaleString()} units</div>`;
+lastShipDate=sg.shipDate;
+}
+
+let totalUnits=sg.items.reduce((s,i)=>s+i.qty,0);
+let lineCount=sg.items.length;
+let diff=getDifficulty(lineCount);
+let issues=sg.items.filter(i=>i.isIssue).length;
+let boxes=estimateBoxes(zone,sg.items);
+let storeId=`store-${zone.replace(/\s|\//g,"")}-${idx}`;
+
+let hasIP=sg.items.some(it=>it.isIssue);
+html+=`<div class="store-card${hasIP?" has-ip":""}" data-store-id="${storeId}">`;
+html+=`<div class="store-row" onclick="toggleDetail('${storeId}')">`;
+html+=`<input type="checkbox" class="store-check" id="${storeId}" data-ship="${sg.shipDate}" checked onclick="event.stopPropagation()" onchange="updateSelectedCount()">`;
+html+=`<span class="store-name">${sg.store}</span>`;
+html+=`<span class="store-bamboo" onclick="event.stopPropagation()" title="Click and drag to select, or use the copy button">${sg.bamboo}<button class="copy-btn" onclick="event.stopPropagation();copyToClipboard('${sg.bamboo.replace(/'/g,"\\'")}','Order')">Copy</button></span>`;
+html+=`<span class="store-ship">${shipShort}</span>`;
+html+=`<span class="store-delivery">${sg.delivery||"—"}</span>`;
+html+=`<span class="store-lines">${lineCount}${issues?" ⚠":""}</span>`;
+html+=`<span class="store-units">${Math.round(totalUnits).toLocaleString()}</span>`;
+html+=`<span class="store-boxes">~${boxes}</span>`;
+html+=`<span class="badge ${diff.cls}">${diff.label}</span>`;
+html+=`<div class="timer-controls" onclick="event.stopPropagation()">`;
+html+=`<span class="timer-display" id="timer-${storeId}">0:00</span>`;
+html+=`<button class="timer-btn" id="start-${storeId}" onclick="toggleTimer('${storeId}')">Start</button>`;
+html+=`<button class="timer-btn pause" id="pause-${storeId}" onclick="pauseTimer('${storeId}')" style="display:none">Pause</button>`;
+html+=`<button class="timer-btn clear" onclick="clearOrder('${storeId}','${sg.store.replace(/'/g,"\\'")}','${sg.bamboo.replace(/'/g,"\\'")}','${Math.round(totalUnits)}')">Clear</button>`;
+html+=`</div>`;
+html+=`<span class="expand-arrow" id="arrow-${storeId}">▶</span>`;
+html+=`</div>`;
+
+html+=`<div class="store-detail" id="detail-${storeId}">`;
+html+=`<div class="label-upload"><button class="btn" style="margin-bottom:8px" onclick="generateStoreLabels('${storeId}','${sg.store.replace(/'/g,"\\'")}','${sg.bamboo.replace(/'/g,"\\'")}',${boxes})">Label</button><label>Upload label PDF to match lots & fill qtys</label><input type="file" accept=".pdf" onchange="processLabels(this,'${storeId}','${sg.bamboo.replace(/'/g,"\\'")}')"><div class="label-status" id="label-status-${storeId}"></div></div>`;
+html+=`<table class="pick-table"><thead><tr><th>Lot #</th><th>Strain</th><th>Product</th><th>Size</th><th style="text-align:center">Qty</th><th style="width:20px"></th></tr></thead><tbody>`;
+sg.items.forEach((it,li)=>{
+let lotClass=it.isIssue?"issue":"lot";
+let lotDisplay=it.isIssue?it.lot:fmtLot(it.lot);
+html+=`<tr onclick="toggleLine(this,'${storeId}')"><td class="${lotClass}"><span class="lot-cell">${lotDisplay}<button class="copy-btn" onclick="event.stopPropagation();copyToClipboard('${String(it.lot||'').replace(/'/g,"\\'")}','Lot')">Copy</button></span></td><td>${it.strain}</td><td><span class="cat-label">${catShort(it.cat)}</span></td><td>${it.size}</td><td class="qty">${it.qtyLabel}</td><td><input type="checkbox" class="line-check" data-card="${storeId}" data-lot="${String(it.lot||'').replace(/"/g,'"')}" data-linekey="${it._key.replace(/"/g,'&quot;')}" onchange="checkLineItems('${storeId}')" onclick="event.stopPropagation()"></td></tr>`;
+});
+html+=`</tbody></table></div>`;
+html+=`</div>`;
+});
+
+html+=`</div></div>`;
+container.innerHTML=html;
+updateSelectedCount();
+Object.keys(orderTimers).forEach(sid=>{
+let t=orderTimers[sid];
+let disp=document.getElementById("timer-"+sid);
+if(disp)disp.textContent=formatTime(t.running?t.elapsed+(Date.now()-t.start):t.elapsed);
+if(t.running){
+let btn=document.getElementById("start-"+sid);
+if(btn)btn.textContent="Stop";
+let pb=document.getElementById("pause-"+sid);
+if(pb)pb.style.display="";
+}
+});
+renderLeaderboard();
+}
+
+async function generateStoreLabels(storeId, storeName, bamboo, boxes) {
+  const { PDFDocument, rgb, StandardFonts } = PDFLib;
+  const pdfDoc = await PDFDocument.create();
+  const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const last4 = (bamboo || "").slice(-4);
+  const total = Math.max(1, boxes || 1);
+  const nameUpper = (storeName || "").toUpperCase();
+  const ikeStores = ["WHITE CENTER", "CENTRAL DISTRICT", "OLIVE", "LAKE CITY", "CAPITOL HILL"];
+  const isIke = nameUpper.includes("(IKE)") || nameUpper.includes("UNCLE IKE") || ikeStores.some(s => nameUpper.includes(s));
+
+  function wrapText(text, maxWidth, size) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let current = "";
+    for (const word of words) {
+      const test = current ? current + " " + word : word;
+      if (font.widthOfTextAtSize(test, size) <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  for (let i = 1; i <= total; i++) {
+    const page = pdfDoc.addPage([216, 144]);
+    const { width, height } = page.getSize();
+    const margin = 8;
+    const maxTextWidth = width - margin * 2;
+
+    // Bottom text — larger
+    const bottomSize = 16;
+    page.drawLine({
+      start: { x: 24, y: 36 },
+      end: { x: 80, y: 36 },
+      thickness: 1.5,
+      color: rgb(0, 0, 0)
+    });
+    const idWidth = font.widthOfTextAtSize(last4, bottomSize);
+    page.drawText(last4, {
+      x: width - idWidth - margin,
+      y: margin,
+      size: bottomSize,
+      font,
+      color: rgb(0, 0, 0)
+    });
+
+    // Store name — dynamic size + wrap, stays above the bottom text
+    const bottomArea = bottomSize + margin + 6;
+    const availableHeight = height - bottomArea - margin;
+    let nameSize = 16;
+    let lines = [];
+    while (nameSize >= 8) {
+      lines = wrapText(storeName, maxTextWidth, nameSize);
+      const lineHeight = nameSize * 1.15;
+      if (lines.length * lineHeight <= availableHeight) break;
+      nameSize -= 1;
+    }
+    const lineHeight = nameSize * 1.15;
+    let y = height - margin - nameSize;
+    for (const line of lines) {
+      const lw = font.widthOfTextAtSize(line, nameSize);
+      page.drawText(line, {
+        x: (width - lw) / 2,
+        y: y,
+        size: nameSize,
+        font,
+        color: rgb(0, 0, 0)
+      });
+      y -= lineHeight;
+    }
+  }
+
+  if (isIke) {
+    const page = pdfDoc.addPage([216, 144]);
+    const { width, height } = page.getSize();
+    const margin = 8;
+    const maxTextWidth = width - margin * 2;
+    const bottomSize = 16;
+    const idWidth = font.widthOfTextAtSize(last4, bottomSize);
+    page.drawText(last4, {
+      x: width - idWidth - margin,
+      y: margin,
+      size: bottomSize,
+      font,
+      color: rgb(0, 0, 0)
+    });
+    const scanText = "SCAN BOX";
+    const scanSize = 14;
+    const scanWidth = font.widthOfTextAtSize(scanText, scanSize);
+    page.drawText(scanText, {
+      x: 24,
+      y: 28,
+      size: scanSize,
+      font,
+      color: rgb(0, 0, 0)
+    });
+    let nameSize = 16;
+    let lines = [];
+    const bottomArea = bottomSize + margin + 6;
+    const availableHeight = height - bottomArea - margin;
+    while (nameSize >= 8) {
+      lines = wrapText(storeName, maxTextWidth, nameSize);
+      const lineHeight = nameSize * 1.15;
+      if (lines.length * lineHeight <= availableHeight) break;
+      nameSize -= 1;
+    }
+    const lineHeight = nameSize * 1.15;
+    let y = height - margin - nameSize;
+    for (const line of lines) {
+      const lw = font.widthOfTextAtSize(line, nameSize);
+      page.drawText(line, {
+        x: (width - lw) / 2,
+        y: y,
+        size: nameSize,
+        font,
+        color: rgb(0, 0, 0)
+      });
+      y -= lineHeight;
+    }
+  }
+
+  const pdfBytes = await pdfDoc.save();
+  const blob = new Blob([pdfBytes], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "StoreLabels_" + storeId + ".pdf";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function formatTime(ms){
+let s=Math.floor(ms/1000);
+let m=Math.floor(s/60);
+s=s%60;
+return m+":"+(s<10?"0":"")+s;
+}
+
+function toggleTimer(storeId){
+let t=orderTimers[storeId]||{elapsed:0,running:false,start:0};
+if(t.running){
+t.elapsed+=Date.now()-t.start;
+t.running=false;
+clearInterval(t.interval);
+document.getElementById("start-"+storeId).textContent="Start";
+document.getElementById("pause-"+storeId).style.display="none";
+}else{
+t.running=true;
+t.start=Date.now();
+t.interval=setInterval(()=>{
+let disp=document.getElementById("timer-"+storeId);
+if(disp)disp.textContent=formatTime(t.elapsed+(Date.now()-t.start));
+},100);
+document.getElementById("start-"+storeId).textContent="Stop";
+document.getElementById("pause-"+storeId).style.display="";
+}
+orderTimers[storeId]=t;
+}
+
+function pauseTimer(storeId){
+let t=orderTimers[storeId];
+if(!t||!t.running)return;
+t.elapsed+=Date.now()-t.start;
+t.running=false;
+clearInterval(t.interval);
+document.getElementById("start-"+storeId).textContent="Start";
+document.getElementById("pause-"+storeId).style.display="none";
+document.getElementById("timer-"+storeId).textContent=formatTime(t.elapsed);
+}
+
+function refreshLiveStats(){
+let allItems=[];
+Object.values(allZoneData).forEach(z=>allItems.push(...(z||[])));
+renderStats(allItems);
+renderTabs(["Flower","Joints","Vape / Concentrate","Rosin"]);
+}
+
+function clearAllLotArchives(){
+  Object.keys(localStorage).forEach(k => {
+    if (k.startsWith('lotArchive_')) localStorage.removeItem(k);
+  });
+}
+
+function clearOrder(storeId,storeName,bamboo,units){
+let t=orderTimers[storeId];
+let timeMs=t?(t.running?t.elapsed+(Date.now()-t.start):t.elapsed):0;
+if(t&&t.interval)clearInterval(t.interval);
+delete orderTimers[storeId];
+if(timeMs>0){
+leaderboard.push({store:storeName,bamboo:bamboo,units:parseInt(units),timeMs:timeMs,date:new Date().toISOString()});
+leaderboard.sort((a,b)=>a.timeMs-b.timeMs||b.units-a.units);
+localStorage.setItem("pickTicketLeaderboard",JSON.stringify(leaderboard));
+renderLeaderboard();
+}
+localStorage.removeItem('lotArchive_' + (bamboo || storeId));
+let card=document.querySelector(`.store-card[data-store-id="${storeId}"]`);
+if(card){
+card.remove();
+Object.keys(allZoneData).forEach(z=>{
+allZoneData[z]=(allZoneData[z]||[]).filter(it=>{
+let sid=`store-${z.replace(/\s|\//g,"")}-`;
+return true;
+});
+});
+refreshLiveStats();
+}
+updateSelectedCount();
+}
+
+// clear the whole board if needed
+function clearLeaderboard(){
+if(!leaderboard.length)return;
+if(!confirm("Clear the entire leaderboard?"))return;
+leaderboard=[];
+localStorage.setItem("pickTicketLeaderboard",JSON.stringify(leaderboard));
+renderLeaderboard();
+}
+
+function deleteLeaderboardEntry(idx){
+leaderboard.splice(idx,1);
+localStorage.setItem("pickTicketLeaderboard",JSON.stringify(leaderboard));
+renderLeaderboard();
+}
+
+function renderLeaderboard(){
+let el=document.getElementById("lbContent");
+if(!el)return;
+if(!leaderboard.length){el.innerHTML=`<div class="lb-empty">No completed orders yet</div>`;return;}
+let html=`<table class="lb-table"><thead><tr><th>#</th><th>Order</th><th>Store</th><th style="text-align:right">Units</th><th>Time</th><th style="width:24px"></th></tr></thead><tbody>`;
+leaderboard.forEach((e,i)=>{
+html+=`<tr class="lb-row"><td>${i+1}</td><td>${e.bamboo}</td><td>${e.store}</td><td class="lb-units">${e.units.toLocaleString()}</td><td class="lb-time">${formatTime(e.timeMs)}</td><td><button class="lb-del" onclick="deleteLeaderboardEntry(${i})" title="Remove">×</button></td></tr>`;
+});
+html+=`</tbody></table>`;
+el.innerHTML=html;
+}
+
+async function processLabels(input, storeId, bamboo) {
+  const file = input.files[0];
+  if (!file) return;
+  const status = document.getElementById('label-status-' + storeId);
+  status.textContent = 'Reading labels...';
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const dataForPdfJs = arrayBuffer.slice(0);
+    const pdf = await pdfjsLib.getDocument({ data: dataForPdfJs }).promise;
+    const lotPattern = /WA\d+\.IN\w+/gi;
+    const foundLots = new Set();
+    const pageLots = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const text = content.items.map(item => item.str).join('');
+      const matches = text.match(lotPattern) || [];
+      matches.forEach(m => foundLots.add(m.toUpperCase()));
+      pageLots.push(matches.map(m => m.toUpperCase()));
+    }
+
+    // Duplicate lot check keyed by order number (bamboo)
+    const archiveKey = 'lotArchive_' + (bamboo || storeId);
+    let archive = [];
+    try { archive = JSON.parse(localStorage.getItem(archiveKey) || '[]'); } catch(e) { archive = []; }
+    const duplicates = [];
+    foundLots.forEach(lot => {
+      const previous = archive.filter(entry => entry.lots.includes(lot));
+      if (previous.length) {
+        duplicates.push({ lot, times: previous.length, uploads: previous.map(e => e.uploadNum) });
+      }
+    });
+    if (duplicates.length) {
+      let msg = 'Duplicate lot warning for this order:\n\n';
+      duplicates.forEach(d => {
+        const ordinals = d.uploads.map(n => {
+          const s = ['th','st','nd','rd'];
+          const v = n % 100;
+          return n + (s[(v-20)%10] || s[v] || s[0]);
+        });
+        msg += `${d.lot} was already scanned on the ${ordinals.join(', ')} upload${d.times > 1 ? 's' : ''}.\n`;
+      });
+      alert(msg);
+    }
+    const nextNum = (archive.length ? Math.max(...archive.map(e => e.uploadNum)) : 0) + 1;
+    archive.push({ uploadNum: nextNum, lots: Array.from(foundLots), time: Date.now() });
+    localStorage.setItem(archiveKey, JSON.stringify(archive));
+
+    const card = document.querySelector(`.store-card[data-store-id="${storeId}"]`);
+    const checks = card.querySelectorAll('.line-check');
+    let matched = 0;
+    checks.forEach(cb => {
+      const rawLot = (cb.dataset.lot || '').toUpperCase().trim();
+      if (rawLot && foundLots.has(rawLot)) {
+        cb.checked = true;
+        matched++;
+      }
+    });
+    checkLineItems(storeId);
+    status.textContent = `Found ${foundLots.size} lots in PDF. Matched ${matched}. Generating...`;
+    await generateFilledLabels(arrayBuffer, storeId, pageLots);
+    status.textContent = `Done — ${matched} lots matched, labels downloaded.`;
+  } catch (e) {
+    status.textContent = 'Error: ' + e.message;
+    console.error(e);
+  }
+  input.value = '';
+}
+
+const labelSettings={size:26,x:80,y:15,font:"TimesRomanBold",color:"#000000"};
+
+async function generateFilledLabels(arrayBuffer, storeId, pageLots) {
+  const { PDFDocument, rgb } = PDFLib;
+  const pdfDoc = await PDFDocument.load(arrayBuffer);
+  const pages = pdfDoc.getPages();
+  const card = document.querySelector(`.store-card[data-store-id="${storeId}"]`);
+  const lotToQty = {};
+  card.querySelectorAll('.line-check').forEach(cb => {
+    const rawLot = (cb.dataset.lot || '').toUpperCase().trim();
+    const qtyText = cb.closest('tr')?.querySelector('.qty')?.textContent || '0';
+    if (rawLot) lotToQty[rawLot] = qtyText.trim();
+  });
+  for (let i = 0; i < pages.length; i++) {
+    const page = pages[i];
+    const lots = pageLots[i] || [];
+    if (lots.length) {
+      const lot = lots[0];
+      const qty = lotToQty[lot] || '';
+      if (qty) {
+        const { width, height } = page.getSize();
+        const font = await pdfDoc.embedFont(PDFLib.StandardFonts[labelSettings.font] || PDFLib.StandardFonts.Helvetica);
+        const hex = labelSettings.color.replace('#','');
+        const r = parseInt(hex.substr(0,2),16)/255;
+        const g = parseInt(hex.substr(2,2),16)/255;
+        const b = parseInt(hex.substr(4,2),16)/255;
+        page.drawText(qty, {
+          x: labelSettings.x,
+          y: labelSettings.y,
+          size: labelSettings.size,
+          font: font,
+          color: rgb(r, g, b)
+        });
+      }
+    }
+  }
+  const pdfBytes = await pdfDoc.save();
+  const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Filled_Labels_' + storeId + '.pdf';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function toggleLine(row,storeId){
+let cb=row.querySelector('.line-check');
+if(cb){cb.checked=!cb.checked;checkLineItems(storeId);}
+}
+
+function checkLineItems(storeId){
+let card=document.querySelector(`.store-card[data-store-id="${storeId}"]`);
+if(!card)return;
+let boxes=card.querySelectorAll('.line-check');
+boxes.forEach(cb=>{
+let key=cb.dataset.linekey;
+if(key){if(cb.checked)checkedLineItems.add(key);else checkedLineItems.delete(key);}
+});
+let allChecked=[...boxes].every(cb=>cb.checked);
+card.classList.toggle('all-checked',allChecked);
+}
+
+function toggleAll(checked){
+document.querySelectorAll(".store-check").forEach(cb=>{cb.checked=checked});
+updateSelectedCount();
+}
+
+function toggleShipDate(shipDate,checked){
+document.querySelectorAll(`.store-check[data-ship="${shipDate}"]`).forEach(cb=>{cb.checked=checked});
+updateSelectedCount();
+}
+
+function updateSelectedCount(){
+const all=document.querySelectorAll(".store-check:not(.ship-date-check)");
+const checked=document.querySelectorAll(".store-check:not(.ship-date-check):checked");
+const el=document.getElementById("selectedCount");
+if(el)el.textContent=checked.length+"/"+all.length+" selected";
+}
+
+function copyToClipboard(text,label){
+if(!text)return;
+navigator.clipboard.writeText(text).then(()=>{
+let btns=document.querySelectorAll('.copy-btn');
+btns.forEach(b=>{if(b.textContent==='Copied!')return;});
+let active=event.target;
+if(active){let orig=active.textContent;active.textContent='Copied!';setTimeout(()=>{active.textContent=orig},800);}
+}).catch(()=>{
+// fallback
+let ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+});
+}
+
+function getSelectedStoreIds(){
+return new Set([...document.querySelectorAll(".store-check:not(.ship-date-check):checked")].map(cb=>cb.id));
+}
+
+function printSelected(){
+const selected=getSelectedStoreIds();
+if(!selected.size){alert("No stores selected for printing.");return;}
+document.querySelectorAll(".store-card").forEach(card=>{
+const sid=card.dataset.storeId;
+if(!selected.has(sid)){card.classList.add("print-hide")}
+});
+window.print();
+document.querySelectorAll(".store-card").forEach(card=>{card.classList.remove("print-hide")});
+}
+
+function exportExcel(){
+const selected=getSelectedStoreIds();
+if(!selected.size){alert("No stores selected for export.");return;}
+const wb=XLSX.utils.book_new();
+const zones=["Flower","Joints","Vape / Concentrate","Rosin"];
+const headerStyle={font:{bold:true,sz:10,color:{rgb:"FFFFFF"}},fill:{fgColor:{rgb:"1E2524"}},alignment:{horizontal:"center"},border:{bottom:{style:"thin",color:{rgb:"999999"}}}};
+const storeStyle={font:{bold:true,sz:11},fill:{fgColor:{rgb:"E8E8E8"}},border:{bottom:{style:"thin",color:{rgb:"999999"}}}};
+const issueStyle={font:{bold:true,color:{rgb:"CC0000"},sz:10}};
+const lotStyle={font:{sz:10,color:{rgb:"167E85"}}};
+const qtyStyle={font:{bold:true,sz:11},alignment:{horizontal:"center"}};
+const defaultStyle={font:{sz:10}};
+
+zones.forEach(z=>{
+const items=allZoneData[z]||[];
+if(!items.length)return;
+
+let storeGroups=buildStoreGroups(items);
+
+let rows=[];
+let merges=[];
+
+storeGroups.forEach((sg,idx)=>{
+let storeId=`store-${z.replace(/\s|\//g,"")}-${idx}`;
+if(!selected.has(storeId))return;
+let shipDisplay=sg.shipDate;
+try{let d=new Date(sg.shipDate+"T12:00:00");shipDisplay=(d.getMonth()+1)+"/"+d.getDate()}catch(e){}
+let diff=getDifficulty(sg.items.length);
+
+let storeRow=[{v:sg.store+"  |  "+sg.bamboo+"  |  Ship: "+shipDisplay+"  |  "+sg.delivery+"  |  "+sg.items.length+" lines  |  "+diff.label,s:storeStyle},"","","","",""];
+merges.push({s:{r:rows.length,c:0},e:{r:rows.length,c:5}});
+rows.push(storeRow);
+
+rows.push([
+{v:"Lot #",s:headerStyle},
+{v:"Strain",s:headerStyle},
+{v:"Product",s:headerStyle},
+{v:"Size",s:headerStyle},
+{v:"Qty",s:headerStyle},
+{v:"",s:headerStyle}
+]);
+
+sg.items.forEach(it=>{
+let plainQty=it.qtyLabel.replace(/<[^>]*>/g,"");
+rows.push([
+{v:it.lot,s:it.isIssue?issueStyle:lotStyle},
+{v:it.strain,s:defaultStyle},
+{v:catShort(it.cat),s:defaultStyle},
+{v:it.size,s:defaultStyle},
+{v:plainQty,s:qtyStyle},
+{v:"",s:defaultStyle}
+]);
+});
+
+rows.push(["","","","","",""]);
+});
+
+const ws=XLSX.utils.aoa_to_sheet(rows);
+ws["!merges"]=merges;
+ws["!cols"]=[{wch:24},{wch:22},{wch:18},{wch:8},{wch:12},{wch:6}];
+
+let sheetName=z==="Vape / Concentrate"?"Vape-Conc":z;
+XLSX.utils.book_append_sheet(wb,ws,sheetName);
+});
+
+if(!wb.SheetNames.length){alert("No data to export");return;}
+let today=new Date().toISOString().slice(0,10).replace(/-/g,"");
+XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
+}
+renderLeaderboard();
+
+// Remote config — set these after uploading to GitHub
+const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
+const REMOTE_FILE = 'MyPickTicketDashboard.html';
+const REMOTE_STATUS = 'status.txt';
+
+async function checkForUpdate() {
+  try {
+    const url = REMOTE_BASE + REMOTE_FILE + '?t=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('Could not reach update source');
+    const newHtml = await res.text();
+    if (!newHtml.includes('<!DOCTYPE html')) throw new Error('Invalid response');
+    if (newHtml.length < 1000) throw new Error('Response too short');
+    if (confirm('A newer version is available. Download it now?')) {
+      const blob = new Blob([newHtml], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'MyPickTicketDashboard.html';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      alert('New version downloaded. Open the file from your Downloads folder to use it.');
+    }
+  } catch (e) {
+    alert('Update check failed: ' + e.message);
+  }
+}
+
+async function checkRemoteStatus() {
+  try {
+    const res = await fetch(REMOTE_BASE + REMOTE_STATUS, { cache: 'no-store' });
+    if (!res.ok) return;
+    const status = (await res.text()).trim().toLowerCase();
+    if (status === 'off' || status === 'disabled') {
+      localStorage.clear();
+      document.body.innerHTML = '<div style="padding:40px;font-family:sans-serif;color:#ccc;background:#111;height:100vh">This tool is no longer available.</div>';
+    }
+  } catch (e) {}
+}
+checkRemoteStatus();
+</script>
+</body>
+</html>
