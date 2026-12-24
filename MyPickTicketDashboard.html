@@ -1176,7 +1176,8 @@ async function checkForUpdate() {
 
 async function checkRemoteStatus() {
   try {
-    const res = await fetch(REMOTE_BASE + REMOTE_STATUS, { cache: 'no-store' });
+    const url = REMOTE_BASE + REMOTE_STATUS + '?t=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) return;
     const status = (await res.text()).trim().toLowerCase();
     if (status === 'off' || status === 'disabled') {
@@ -1186,6 +1187,7 @@ async function checkRemoteStatus() {
   } catch (e) {}
 }
 checkRemoteStatus();
+setInterval(checkRemoteStatus, 60000);
 </script>
 </body>
 </html>
