@@ -1217,13 +1217,14 @@ async function checkForUpdate(silent = false) {
     if (silent || !confirm('Version ' + latest.version + ' is available. Download it now?')) return;
     const blob = new Blob([latest.html], { type: 'text/html' });
     const downloadUrl = URL.createObjectURL(blob);
+    const fileName = 'MyPickTicketDashboard_v' + latest.version + '.html';
     try {
       const a = document.createElement('a');
       a.href = downloadUrl;
-      a.download = 'MyPickTicketDashboard.html';
+      a.download = fileName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-      alert('New version downloaded. Open the file from your Downloads folder to use it.');
+      alert(fileName + ' downloaded. Open that file from your Downloads folder to use it.');
     } catch (e) {
       URL.revokeObjectURL(downloadUrl);
       throw e;
