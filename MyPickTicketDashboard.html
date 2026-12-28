@@ -324,14 +324,16 @@ reader.readAsArrayBuffer(file);
 function parseAndRender(raw){
 let headerRow=-1;
 let colMap={};
-for(let i=0;i<Math.min(raw.length,10);i++){
+for(let i=0;i<raw.length;i++){
 if(!raw[i])continue;
 let row=raw[i];
-if(String(row[0]).trim()==="Name"){
+let headers={};
 for(let c=0;c<row.length;c++){
 let h=String(row[c]||"").trim();
-if(h)colMap[h]=c;
+if(h)headers[h]=c;
 }
+if(headers.Name!=null&&headers["Product Category"]!=null){
+colMap=headers;
 headerRow=i;break;
 }
 }
