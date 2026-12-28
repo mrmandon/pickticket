@@ -609,7 +609,7 @@ let boxes=estimateBoxes(zone,sg.items);
 let storeId=`store-${zone.replace(/\s|\//g,"")}-${idx}`;
 
 let hasIP=sg.items.some(it=>it.isIssue);
-html+=`<div class="store-card${hasIP?" has-ip":""}" data-store-id="${storeId}">`;
+html+=`<div class="store-card${hasIP?" has-ip":""}" data-store-id="${storeId}" data-zone="${zone}" data-order-index="${idx}">`;
 html+=`<div class="store-row" onclick="toggleDetail('${storeId}')">`;
 html+=`<input type="checkbox" class="store-check" id="${storeId}" data-ship="${sg.shipDate}" checked onclick="event.stopPropagation()" onchange="updateSelectedCount()">`;
 html+=`<span class="store-name">${sg.store}</span>`;
@@ -846,6 +846,16 @@ function clearAllLotArchives(){
 }
 
 function clearOrder(storeId,storeName,bamboo,units){
+let card=document.querySelector(`.store-card[data-store-id="${storeId}"]`);
+let zone,zoneItems,clearedItems;
+if(card){
+zone=card.dataset.zone;
+let orderIndex=Number(card.dataset.orderIndex);
+zoneItems=allZoneData[zone]||[];
+let order=buildStoreGroups(zoneItems)[orderIndex];
+if(!order){console.error("Could not find the dashboard order to clear",storeId);return;}
+clearedItems=new Set(order.items);
+}
 let t=orderTimers[storeId];
 let timeMs=t?(t.running?t.elapsed+(Date.now()-t.start):t.elapsed):0;
 if(t&&t.interval)clearInterval(t.interval);
@@ -857,15 +867,9 @@ localStorage.setItem("pickTicketLeaderboard",JSON.stringify(leaderboard));
 renderLeaderboard();
 }
 localStorage.removeItem('lotArchive_' + (bamboo || storeId));
-let card=document.querySelector(`.store-card[data-store-id="${storeId}"]`);
 if(card){
+allZoneData[zone]=zoneItems.filter(it=>!clearedItems.has(it));
 card.remove();
-Object.keys(allZoneData).forEach(z=>{
-allZoneData[z]=(allZoneData[z]||[]).filter(it=>{
-let sid=`store-${z.replace(/\s|\//g,"")}-`;
-return true;
-});
-});
 refreshLiveStats();
 }
 updateSelectedCount();
