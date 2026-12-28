@@ -164,7 +164,9 @@ body{background:#fff !important;font-size:11px}
 .container{max-width:100%;padding:0;margin:0}
 .pick-sheet{padding:0;border:none;box-shadow:none}
 .store-card{break-inside:avoid;margin-bottom:8px;border:1px solid #999}
-.store-row{padding:6px 10px;cursor:default}
+.store-row{grid-template-columns:minmax(180px,1fr) 110px 50px 60px 50px 50px 52px;padding:6px 10px;cursor:default}
+.store-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.store-name:before{content:"Store: "}
 .store-detail{display:block !important}
 .pick-table{font-size:10px}
 .pick-table th{font-size:9px;padding:4px 6px;background:#f0f0f0 !important}
