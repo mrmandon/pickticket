@@ -45,11 +45,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .app-version{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .btn.update-available,.btn.update-available:hover{background:var(--red);border-color:var(--red);color:#fff}
 .status-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:32px;background:var(--bg);color:var(--text);font-size:16px;text-align:center}
-.disabled-screen{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;background:var(--bg);color:var(--text);font-family:var(--font);text-align:center}
-.disabled-screen h1{font-size:clamp(22px,4vw,34px)}
-.disabled-video{width:min(100%,640px);aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000}
-.disabled-video iframe{display:block;width:100%;height:100%;border:0}
-.disabled-message{color:#f3ffed;font-size:clamp(15px,2.2vw,24px);font-weight:700;text-shadow:0 0 12px rgba(80,255,120,.65)}
+.disabled-screen{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;background:#080b0a;color:var(--text);font-family:var(--font);text-align:center}
+.disabled-screen h1,.disabled-message{color:#f3ffed;font-weight:700;text-shadow:0 0 12px rgba(80,255,120,.65)}
+.disabled-screen h1{font-size:clamp(20px,3vw,28px)}
+.disabled-video-link{width:min(100%,640px);aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:8px;background:#101010;color:#fff;text-decoration:none;font-size:18px;font-weight:700}
+.disabled-video-link:hover{background:#191919}
+.youtube-play{display:grid;place-items:center;width:64px;height:44px;border-radius:12px;background:#f00;color:#fff;font-size:24px}
+.disabled-message{font-size:clamp(12px,1.4vw,16px)}
 .btn-row{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
 .pick-sheet{background:var(--surface);border-radius:8px;padding:16px;margin-bottom:16px}
 .store-grid{display:flex;flex-direction:column;gap:4px}
@@ -1197,7 +1199,7 @@ XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 renderLeaderboard();
 
 // Increment APP_VERSION whenever a new version is published to GitHub.
-const APP_VERSION = '1.0.7';
+const APP_VERSION = '1.0.8';
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
 const REMOTE_FILE = 'MyPickTicketDashboard.html';
 const REMOTE_STATUS = 'status.txt';
@@ -1295,9 +1297,10 @@ function blockApp(message, clearStoredData = false, showDisabledScreen = false) 
     document.body.innerHTML = `
       <main class="disabled-screen" role="status" aria-live="polite">
         <h1>Dashboard Disabled</h1>
-        <div class="disabled-video">
-          <iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="Rick Astley - Never Gonna Give You Up" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
+        <a class="disabled-video-link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer" aria-label="Play Rick Astley's Never Gonna Give You Up on YouTube">
+          <span class="youtube-play" aria-hidden="true">▶</span>
+          <span>Watch on YouTube</span>
+        </a>
         <div class="disabled-message">find me on X @mandonisababe2</div>
       </main>`;
     return;
