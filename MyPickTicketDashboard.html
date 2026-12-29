@@ -32,6 +32,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .stat{background:var(--surface);border-radius:8px;padding:14px 16px;border-left:3px solid var(--brand)}
 .stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
 .stat .value{font-size:24px;font-weight:700;margin-top:4px}
+.stat .scope-detail{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.2}
 .stat .detail{font-size:12px;color:var(--muted);margin-top:2px}
 .zone-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .zone-tab{padding:8px 16px;border-radius:6px;background:var(--surface);border:1px solid transparent;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.15s}
@@ -120,7 +121,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .label-upload{margin:8px 0;padding:8px;background:var(--surface2);border-radius:4px}
 .label-upload label{font-size:11px;color:var(--muted);display:block;margin-bottom:4px}
 .label-upload input{font-size:11px;color:var(--text)}
-.label-status{font-size:11px;color:var(--teal);margin-top:4px}
+.label-status{font-size:11px;color:var(--teal);margin-top:4px;overflow-wrap:anywhere}
 .store-card.all-checked .store-row{background:#1a3a2a}
 .store-card.all-checked{border-color:#00C875}
 .store-card.has-ip{border:2px solid var(--red);background:rgba(223,47,74,0.1)}
@@ -470,10 +471,9 @@ return a.strain<b.strain?-1:1;
 });
 });
 
-let allItems=[];zones.forEach(z=>{allItems.push(...(allZoneData[z]||[]))});
-renderStats(allItems);
 renderTabs(zones);
 activeZone=zones.find(z=>(allZoneData[z]||[]).length>0)||zones[0];
+renderStats();
 document.querySelectorAll(".zone-tab").forEach(t=>{if(t.dataset.zone===activeZone)t.classList.add("active")});
 renderSheet(activeZone);
 document.getElementById("output").classList.remove("hidden");
@@ -481,19 +481,29 @@ dz.classList.add("compact");
 restoreChecks();
 }
 
-function renderStats(items){
+function renderStats(){
+const items=[];
+Object.values(allZoneData).forEach(zoneItems=>items.push(...(zoneItems||[])));
+const selectedItems=allZoneData[activeZone]||[];
+const showCategoryTotals=Object.values(allZoneData).filter(zoneItems=>zoneItems&&zoneItems.length>0).length>1;
+const statValue=(total,selected)=>showCategoryTotals?`${total.toLocaleString()} / ${selected.toLocaleString()}`:total.toLocaleString();
+const scopeDetail=showCategoryTotals?`<div class="scope-detail">All categories · ${activeZone} only</div>`:"";
 const totalItems=items.length;
 const totalStores=new Set(items.map(i=>i.store+"|"+i.shipDate)).size;
+const selectedStores=new Set(selectedItems.map(i=>i.store+"|"+i.shipDate)).size;
 const totalUnits=items.reduce((s,i)=>s+i.qty,0);
+const selectedUnits=selectedItems.reduce((s,i)=>s+i.qty,0);
 const issues=items.filter(i=>i.isIssue).length;
+const selectedIssues=selectedItems.filter(i=>i.isIssue).length;
 const shipDates=[...new Set(items.map(i=>i.shipDate))].sort();
+const selectedShipDates=[...new Set(selectedItems.map(i=>i.shipDate))].sort();
 
 document.getElementById("statsRow").innerHTML=`
-<div class="stat"><div class="label">Line Items</div><div class="value">${totalItems.toLocaleString()}</div></div>
-<div class="stat"><div class="label">Store Orders</div><div class="value">${totalStores}</div></div>
-<div class="stat"><div class="label">Total Units</div><div class="value">${Math.round(totalUnits).toLocaleString()}</div></div>
-<div class="stat" style="border-color:${issues>0?"var(--red)":"var(--green)"}"><div class="label">Lot Issues</div><div class="value">${issues}</div><div class="detail">${issues>0?"Needs resolution":"All clear"}</div></div>
-<div class="stat"><div class="label">Ship Dates</div><div class="value">${shipDates.length}</div><div class="detail">${shipDates[0]||""} → ${shipDates[shipDates.length-1]||""}</div></div>`;
+<div class="stat"><div class="label">Line Items</div><div class="value">${statValue(totalItems,selectedItems.length)}</div>${scopeDetail}</div>
+<div class="stat"><div class="label">Store Orders</div><div class="value">${statValue(totalStores,selectedStores)}</div>${scopeDetail}</div>
+<div class="stat"><div class="label">Total Units</div><div class="value">${statValue(Math.round(totalUnits),Math.round(selectedUnits))}</div>${scopeDetail}</div>
+<div class="stat" style="border-color:${issues>0?"var(--red)":"var(--green)"}"><div class="label">Lot Issues</div><div class="value">${statValue(issues,selectedIssues)}</div>${scopeDetail}<div class="detail">${issues>0?"Needs resolution":"All clear"}</div></div>
+<div class="stat"><div class="label">Ship Dates</div><div class="value">${statValue(shipDates.length,selectedShipDates.length)}</div>${scopeDetail}<div class="detail">${shipDates[0]||""} → ${shipDates[shipDates.length-1]||""}</div></div>`;
 }
 
 function renderTabs(zones){
@@ -507,6 +517,7 @@ return `<div class="zone-tab" data-zone="${z}" onclick="switchZone('${z}')">${z}
 function switchZone(z){
 activeZone=z;
 document.querySelectorAll(".zone-tab").forEach(t=>{t.classList.toggle("active",t.dataset.zone===z)});
+renderStats();
 renderSheet(z);
 }
 
@@ -647,7 +658,7 @@ html+=`<span class="expand-arrow" id="arrow-${storeId}">▶</span>`;
 html+=`</div>`;
 
 html+=`<div class="store-detail" id="detail-${storeId}">`;
-html+=`<div class="label-upload"><button class="btn" style="margin-bottom:8px" onclick="generateStoreLabels('${storeId}','${sg.store.replace(/'/g,"\\'")}','${sg.bamboo.replace(/'/g,"\\'")}',${boxes})">Label</button><label>Upload label PDF to match lots & fill qtys</label><input type="file" accept=".pdf" onchange="processLabels(this,'${storeId}','${sg.bamboo.replace(/'/g,"\\'")}')"><div class="label-status" id="label-status-${storeId}"></div></div>`;
+html+=`<div class="label-upload"><button class="btn" style="margin-bottom:8px" onclick="generateStoreLabels('${storeId}','${sg.store.replace(/'/g,"\\'")}','${sg.bamboo.replace(/'/g,"\\'")}',${boxes})">Store Label</button><label>Upload one or more label PDFs to match lots & fill qtys</label><input type="file" accept=".pdf" multiple onchange="processLabels(this,'${storeId}','${sg.bamboo.replace(/'/g,"\\'")}')"><div class="label-status" id="label-status-${storeId}"></div></div>`;
 html+=`<table class="pick-table"><thead><tr><th>Lot #</th><th>Strain</th><th>Product</th><th>Size</th><th style="text-align:center">Qty</th><th style="width:20px"></th></tr></thead><tbody>`;
 sg.items.forEach((it,li)=>{
 let lotClass=it.isIssue?"issue":"lot";
@@ -850,9 +861,7 @@ document.getElementById("timer-"+storeId).textContent=formatTime(t.elapsed);
 }
 
 function refreshLiveStats(){
-let allItems=[];
-Object.values(allZoneData).forEach(z=>allItems.push(...(z||[])));
-renderStats(allItems);
+renderStats();
 renderTabs(["Flower","Joints","Vape / Concentrate","Rosin"]);
 }
 
@@ -920,25 +929,45 @@ el.innerHTML=html;
 }
 
 async function processLabels(input, storeId, bamboo) {
-  const file = input.files[0];
-  if (!file) return;
+  const files = Array.from(input.files || []);
+  if (!files.length) return;
   const status = document.getElementById('label-status-' + storeId);
-  status.textContent = 'Reading labels...';
+  const pdfLabel = files.length === 1 ? 'PDF' : 'PDFs';
+  status.textContent = files.length === 1 ? 'Reading labels...' : `Reading ${files.length} label files...`;
   try {
-    const arrayBuffer = await file.arrayBuffer();
-    const dataForPdfJs = arrayBuffer.slice(0);
-    const pdf = await pdfjsLib.getDocument({ data: dataForPdfJs }).promise;
+    const { PDFDocument } = PDFLib;
+    const mergedPdf = files.length > 1 ? await PDFDocument.create() : null;
+    let singlePdfBytes;
     const lotPattern = /WA\d+\.IN\w+/gi;
     const foundLots = new Set();
     const pageLots = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const page = await pdf.getPage(i);
-      const content = await page.getTextContent();
-      const text = content.items.map(item => item.str).join('');
-      const matches = text.match(lotPattern) || [];
-      matches.forEach(m => foundLots.add(m.toUpperCase()));
-      pageLots.push(matches.map(m => m.toUpperCase()));
+    for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
+      const file = files[fileIndex];
+      if (files.length > 1) status.textContent = `Reading file ${fileIndex + 1} of ${files.length}: ${file.name}`;
+      const arrayBuffer = await file.arrayBuffer();
+      if (mergedPdf) {
+        const sourcePdf = await PDFDocument.load(arrayBuffer);
+        const copiedPages = await mergedPdf.copyPages(sourcePdf, sourcePdf.getPageIndices());
+        copiedPages.forEach(page => mergedPdf.addPage(page));
+      } else {
+        singlePdfBytes = arrayBuffer;
+      }
+
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+      try {
+        for (let i = 1; i <= pdf.numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const text = content.items.map(item => item.str).join('');
+          const matches = text.match(lotPattern) || [];
+          matches.forEach(m => foundLots.add(m.toUpperCase()));
+          pageLots.push(matches.map(m => m.toUpperCase()));
+        }
+      } finally {
+        await pdf.destroy();
+      }
     }
+    if (!pageLots.length) throw new Error('No pages found in the selected PDFs');
 
     // Duplicate lot check keyed by order number (bamboo)
     const archiveKey = 'lotArchive_' + (bamboo || storeId);
@@ -978,9 +1007,10 @@ async function processLabels(input, storeId, bamboo) {
       }
     });
     checkLineItems(storeId);
-    status.textContent = `Found ${foundLots.size} lots in PDF. Matched ${matched}. Generating...`;
-    await generateFilledLabels(arrayBuffer, storeId, pageLots);
-    status.textContent = `Done — ${matched} lots matched, labels downloaded.`;
+    status.textContent = `Found ${foundLots.size} lots across ${files.length} ${pdfLabel}. Matched ${matched}. Generating...`;
+    const outputPdfBytes = mergedPdf ? await mergedPdf.save() : singlePdfBytes;
+    await generateFilledLabels(outputPdfBytes, storeId, pageLots);
+    status.textContent = `Done — ${matched} matched across ${files.length} ${pdfLabel}. Combined filled labels downloaded.`;
   } catch (e) {
     status.textContent = 'Error: ' + e.message;
     console.error(e);
@@ -1167,7 +1197,7 @@ XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 renderLeaderboard();
 
 // Increment APP_VERSION whenever a new version is published to GitHub.
-const APP_VERSION = '1.0.6';
+const APP_VERSION = '1.0.7';
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
 const REMOTE_FILE = 'MyPickTicketDashboard.html';
 const REMOTE_STATUS = 'status.txt';
