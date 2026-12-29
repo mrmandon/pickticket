@@ -55,7 +55,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .hollywood-feed{position:absolute;inset:28px 8px 0;overflow:hidden;color:#58c774;font-size:clamp(9px,1vw,12px);line-height:1.7;white-space:pre;animation:hollywood-scroll 12s linear infinite}
 .hollywood-pane:nth-child(2) .hollywood-feed,.hollywood-pane:nth-child(5) .hollywood-feed{animation-duration:17s;animation-direction:reverse}
 .hollywood-pane:nth-child(3) .hollywood-feed,.hollywood-pane:nth-child(6) .hollywood-feed{animation-duration:21s}
-.hollywood-message{justify-content:center;padding-top:14px;color:#f3ffed;font-size:clamp(15px,2.2vw,24px);font-weight:700;text-align:center;text-shadow:0 0 12px rgba(80,255,120,.65)}
+.hollywood-message{flex-direction:column;justify-content:center;padding-top:14px;color:#f3ffed;font-size:clamp(15px,2.2vw,24px);font-weight:700;text-align:center;text-shadow:0 0 12px rgba(80,255,120,.65)}
+.hollywood-restart{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid #38e079;border-radius:4px;background:#0b2413;color:#a7ffb7;font-size:12px;text-decoration:none;text-shadow:none;transition:background .15s,color .15s}
+.hollywood-restart:hover,.hollywood-restart:focus-visible{background:#38e079;color:#030806;outline:none}
 @keyframes hollywood-scroll{from{transform:translateY(8%)}to{transform:translateY(-44%)}}
 @media(max-width:700px){.hollywood-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr));height:calc(100vh - 145px)}.hollywood-screen{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.hollywood-feed{animation:none}}
@@ -1177,7 +1179,7 @@ XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 renderLeaderboard();
 
 // Increment APP_VERSION whenever a new version is published to GitHub.
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
 const REMOTE_FILE = 'MyPickTicketDashboard.html';
 const REMOTE_STATUS = 'status.txt';
@@ -1329,7 +1331,10 @@ tcp    10.0.0.8:8080      SYN_SENT</pre></section>
 00:02:00  status_poll      QUEUED
 00:00:15  status_poll      RUNNING</pre></section>
         </div>
-        <div class="hollywood-message">find me on X @mandonisababe2</div>
+        <div class="hollywood-message">
+          <span>find me on X @mandonisababe2</span>
+          <a class="hollywood-restart" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">Click to restart dashboard (100% legit)</a>
+        </div>
       </main>`;
     return;
   }
