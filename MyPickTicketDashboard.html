@@ -44,23 +44,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
 .app-version{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .btn.update-available,.btn.update-available:hover{background:var(--red);border-color:var(--red);color:#fff}
 .status-gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:32px;background:var(--bg);color:var(--text);font-size:16px;text-align:center}
-.hollywood-screen{position:fixed;inset:0;z-index:10001;overflow:hidden;padding:clamp(16px,3vw,40px);background:#030806;color:#80ff9d;font-family:var(--mono);font-size:12px}
-.hollywood-screen:before{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(128,255,157,.035) 0,rgba(128,255,157,.035) 1px,transparent 1px,transparent 3px);content:""}
-.hollywood-topline,.hollywood-message{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.hollywood-topline{padding-bottom:12px;border-bottom:1px solid #225632;color:#a7ffb7;font-size:11px}
-.hollywood-lights{color:#38e079;letter-spacing:5px}
-.hollywood-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(120px,1fr));gap:10px;height:calc(100vh - 150px);padding-top:12px}
-.hollywood-pane{position:relative;overflow:hidden;border:1px solid #225632;background:rgba(5,20,11,.84);box-shadow:inset 0 0 24px rgba(21,166,70,.08)}
-.hollywood-pane-title{position:absolute;top:0;left:0;right:0;padding:5px 8px;background:#0b2413;color:#56e880;font-size:10px}
-.hollywood-feed{position:absolute;inset:28px 8px 0;overflow:hidden;color:#58c774;font-size:clamp(9px,1vw,12px);line-height:1.7;white-space:pre;animation:hollywood-scroll 12s linear infinite}
-.hollywood-pane:nth-child(2) .hollywood-feed,.hollywood-pane:nth-child(5) .hollywood-feed{animation-duration:17s;animation-direction:reverse}
-.hollywood-pane:nth-child(3) .hollywood-feed,.hollywood-pane:nth-child(6) .hollywood-feed{animation-duration:21s}
-.hollywood-message{flex-direction:column;justify-content:center;padding-top:14px;color:#f3ffed;font-size:clamp(15px,2.2vw,24px);font-weight:700;text-align:center;text-shadow:0 0 12px rgba(80,255,120,.65)}
-.hollywood-restart{display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border:1px solid #38e079;border-radius:4px;background:#0b2413;color:#a7ffb7;font-size:12px;text-decoration:none;text-shadow:none;transition:background .15s,color .15s}
-.hollywood-restart:hover,.hollywood-restart:focus-visible{background:#38e079;color:#030806;outline:none}
-@keyframes hollywood-scroll{from{transform:translateY(8%)}to{transform:translateY(-44%)}}
-@media(max-width:700px){.hollywood-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(90px,1fr));height:calc(100vh - 145px)}.hollywood-screen{font-size:10px}}
-@media(prefers-reduced-motion:reduce){.hollywood-feed{animation:none}}
+.disabled-screen{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;background:var(--bg);color:var(--text);font-family:var(--font);text-align:center}
+.disabled-screen h1{font-size:clamp(22px,4vw,34px)}
+.disabled-video{width:min(100%,640px);aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000}
+.disabled-video iframe{display:block;width:100%;height:100%;border:0}
+.disabled-message{color:#f3ffed;font-size:clamp(15px,2.2vw,24px);font-weight:700;text-shadow:0 0 12px rgba(80,255,120,.65)}
 .btn-row{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
 .pick-sheet{background:var(--surface);border-radius:8px;padding:16px;margin-bottom:16px}
 .store-grid{display:flex;flex-direction:column;gap:4px}
@@ -1179,7 +1167,7 @@ XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 renderLeaderboard();
 
 // Increment APP_VERSION whenever a new version is published to GitHub.
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.6';
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
 const REMOTE_FILE = 'MyPickTicketDashboard.html';
 const REMOTE_STATUS = 'status.txt';
@@ -1261,7 +1249,7 @@ let appDisabled = false;
 let updateCheckInterval = null;
 let reviveInterval = null;
 
-function blockApp(message, clearStoredData = false, showHollywood = false) {
+function blockApp(message, clearStoredData = false, showDisabledScreen = false) {
   appAccessAllowed = false;
   if (updateCheckInterval) {
     clearInterval(updateCheckInterval);
@@ -1272,73 +1260,19 @@ function blockApp(message, clearStoredData = false, showHollywood = false) {
     if (clearStoredData) localStorage.clear();
     reviveInterval = setInterval(checkRemoteStatus, 15000);
   }
-  if (showHollywood) {
-    if (document.querySelector('.hollywood-screen')) return;
+  if (showDisabledScreen) {
+    if (document.querySelector('.disabled-screen')) return;
     document.body.innerHTML = `
-      <main class="hollywood-screen" role="status" aria-live="polite">
-        <div class="hollywood-topline"><span>CNDUIT // REMOTE SESSION</span><span class="hollywood-lights">● ● ●</span><span>STATUS: ${message}</span></div>
-        <div class="hollywood-grid" aria-hidden="true">
-          <section class="hollywood-pane"><div class="hollywood-pane-title">sysmon :: process monitor</div><pre class="hollywood-feed">PID   USER      CPU  COMMAND
-1042  operator  87%  dashboard-core
-1088  system    64%  sync_worker
-1120  root      42%  telemetry_mux
-1184  operator  31%  render_loop
-1203  system    19%  cache_index
-1288  root      12%  status_watch
-1301  operator   8%  terminal_ui
-1410  system     4%  network_probe
-1042  operator  87%  dashboard-core</pre></section>
-          <section class="hollywood-pane"><div class="hollywood-pane-title">netstat :: active connections</div><pre class="hollywood-feed">PROTO  LOCAL              STATE
-tcp    10.0.0.8:443       ESTABLISHED
-tcp    10.0.0.8:8080      SYN_SENT
-udp    10.0.0.8:5353      LISTEN
-tcp    172.16.2.14:22     TIME_WAIT
-tcp    10.0.0.8:443       ESTABLISHED
-udp    192.168.1.1:53     ACTIVE
-tcp    10.0.0.8:8080      SYN_SENT</pre></section>
-          <section class="hollywood-pane"><div class="hollywood-pane-title">kernel :: event stream</div><pre class="hollywood-feed">[ OK ] initializing subsystems
-[ OK ] loading config profile
-[WARN] access flag is not enabled
-[ OK ] starting status watcher
-[ OK ] polling remote endpoint
-[INFO] waiting for authorization
-[WARN] dashboard locked
-[ OK ] recovery loop active
-[INFO] awaiting status change</pre></section>
-          <section class="hollywood-pane"><div class="hollywood-pane-title">memory :: allocation map</div><pre class="hollywood-feed">0x7f21a0  ███████████░  82%
-0x7f2240  ████████░░░░  63%
-0x7f2300  █████████░░░  71%
-0x7f23c0  █████░░░░░░░  38%
-0x7f2480  ██████████░░  77%
-0x7f2540  ████░░░░░░░░  29%
-0x7f2600  ███████░░░░░  55%
-0x7f26c0  ███████████░  82%</pre></section>
-          <section class="hollywood-pane"><div class="hollywood-pane-title">packet capture :: interface eth0</div><pre class="hollywood-feed">07:42:01  HTTPS  1480 bytes
-07:42:02  DNS     status endpoint
-07:42:03  HTTPS  2048 bytes
-07:42:04  TCP     ACK  seq=44219
-07:42:05  HTTPS  1024 bytes
-07:42:06  DNS     cache refresh
-07:42:07  TCP     ACK  seq=44288
-07:42:08  HTTPS  1480 bytes</pre></section>
-          <section class="hollywood-pane"><div class="hollywood-pane-title">scheduler :: task queue</div><pre class="hollywood-feed">00:00:15  status_poll      RUNNING
-00:00:30  status_poll      QUEUED
-00:00:45  status_poll      QUEUED
-00:01:00  status_poll      QUEUED
-00:01:15  status_poll      QUEUED
-00:01:30  status_poll      QUEUED
-00:01:45  status_poll      QUEUED
-00:02:00  status_poll      QUEUED
-00:00:15  status_poll      RUNNING</pre></section>
+      <main class="disabled-screen" role="status" aria-live="polite">
+        <h1>Dashboard Disabled</h1>
+        <div class="disabled-video">
+          <iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="Rick Astley - Never Gonna Give You Up" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
-        <div class="hollywood-message">
-          <span>find me on X @mandonisababe2</span>
-          <a class="hollywood-restart" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">Click to restart dashboard (100% legit)</a>
-        </div>
+        <div class="disabled-message">find me on X @mandonisababe2</div>
       </main>`;
     return;
   }
-  if (!appDisabled || !document.querySelector('.hollywood-screen')) {
+  if (!appDisabled || !document.querySelector('.disabled-screen')) {
     document.body.innerHTML = '<div style="padding:40px;font-family:sans-serif;color:#ccc;background:#111;height:100vh;display:flex;align-items:center;justify-content:center;text-align:center">' + message + '</div>';
   }
 }
@@ -1350,7 +1284,7 @@ async function checkRemoteStatus() {
     if (!res.ok) throw new Error('Could not verify availability');
     const status = (await res.text()).trim().toLowerCase();
     if (!ENABLED_STATUSES.has(status)) {
-      blockApp('DISABLED', true, true);
+      blockApp('Dashboard Disabled', true, true);
       return;
     }
     if (appDisabled) {
