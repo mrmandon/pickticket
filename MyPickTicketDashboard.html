@@ -220,7 +220,7 @@ body{background:#fff !important;font-size:11px}
 <div class="btn-row">
 <button class="btn" onclick="printSelected()">Print Selected</button>
 <button class="btn" onclick="exportExcel()">Export to Excel</button>
-<button class="btn" onclick="clearAllLotArchives();location.reload()">Reset</button>
+<button class="btn" onclick="resetDashboard()">Reset</button>
 <div class="select-controls">
 <a onclick="toggleAll(true)">Select All</a>
 <a onclick="toggleAll(false)">Deselect All</a>
@@ -868,9 +868,26 @@ renderTabs(["Flower","Joints","Vape / Concentrate","Rosin"]);
 }
 
 function clearAllLotArchives(){
-  Object.keys(localStorage).forEach(k => {
-    if (k.startsWith('lotArchive_')) localStorage.removeItem(k);
-  });
+  const archiveKeys=[];
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key&&key.startsWith('lotArchive_'))archiveKeys.push(key);
+  }
+  archiveKeys.forEach(key=>localStorage.removeItem(key));
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key&&key.startsWith('lotArchive_'))throw new Error('Saved lot history could not be cleared.');
+  }
+}
+
+function resetDashboard(){
+  try{
+    clearAllLotArchives();
+    location.reload();
+  }catch(e){
+    console.error('Could not clear saved lot history',e);
+    alert('Reset could not clear the saved label history. Check browser storage permissions and try again.');
+  }
 }
 
 function clearOrder(storeId,storeName,bamboo,units){
@@ -1199,7 +1216,7 @@ XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 renderLeaderboard();
 
 // Increment APP_VERSION whenever a new version is published to GitHub.
-const APP_VERSION = '1.0.8';
+const APP_VERSION = '1.0.9';
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
 const REMOTE_FILE = 'MyPickTicketDashboard.html';
 const REMOTE_STATUS = 'status.txt';
