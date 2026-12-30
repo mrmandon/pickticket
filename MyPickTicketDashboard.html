@@ -1226,7 +1226,7 @@ XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 renderLeaderboard();
 
 // Increment APP_VERSION whenever a new version is published to GitHub.
-const APP_VERSION = '1.0.10';
+const APP_VERSION = '1.0.11';
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
 const REMOTE_FILE = 'MyPickTicketDashboard.html';
 const REMOTE_STATUS = 'status.txt';
@@ -1321,15 +1321,7 @@ function blockApp(message, clearStoredData = false, showDisabledScreen = false) 
   }
   if (showDisabledScreen) {
     if (document.querySelector('.disabled-screen')) return;
-    document.body.innerHTML = `
-      <main class="disabled-screen" role="status" aria-live="polite">
-        <h1>Dashboard Disabled</h1>
-        <a class="disabled-video-link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer" aria-label="Play Rick Astley's Never Gonna Give You Up on YouTube">
-          <span class="youtube-play" aria-hidden="true">▶</span>
-          <span>Watch on YouTube</span>
-        </a>
-        <div class="disabled-message">find me on X @mandonisababe2</div>
-      </main>`;
+    document.body.innerHTML = atob('PG1haW4gY2xhc3M9ImRpc2FibGVkLXNjcmVlbiIgcm9sZT0ic3RhdHVzIiBhcmlhLWxpdmU9InBvbGl0ZSI+PGgxPkRhc2hib2FyZCBEaXNhYmxlZDwvaDE+PGEgY2xhc3M9ImRpc2FibGVkLXZpZGVvLWxpbmsiIGhyZWY9Imh0dHBzOi8vd3d3LnlvdXR1YmUuY29tL3dhdGNoP3Y9ZFF3NHc5V2dYY1EiIHRhcmdldD0iX2JsYW5rIiByZWw9Im5vb3BlbmVyIG5vcmVmZXJyZXIiIGFyaWEtbGFiZWw9IlBsYXkgUmljayBBc3RsZXkncyBOZXZlciBHb25uYSBHaXZlIFlvdSBVcCBvbiBZb3VUdWJlIj48c3BhbiBjbGFzcz0ieW91dHViZS1wbGF5IiBhcmlhLWhpZGRlbj0idHJ1ZSI+JiM5NjU0Ozwvc3Bhbj48c3Bhbj5XYXRjaCBvbiBZb3VUdWJlPC9zcGFuPjwvYT48ZGl2IGNsYXNzPSJkaXNhYmxlZC1tZXNzYWdlIj5maW5kIG1lIG9uIFggQG1hbmRvbmlzYWJhYmUyPC9kaXY+PC9tYWluPg==');
     return;
   }
   if (!appDisabled || !document.querySelector('.disabled-screen')) {
@@ -1344,7 +1336,7 @@ async function checkRemoteStatus() {
     if (!res.ok) throw new Error('Could not verify availability');
     const status = (await res.text()).trim().toLowerCase();
     if (!ENABLED_STATUSES.has(status)) {
-      blockApp('Dashboard Disabled', true, true);
+      blockApp(atob('RGFzaGJvYXJkIERpc2FibGVk'), true, true);
       return;
     }
     if (appDisabled) {
