@@ -293,6 +293,7 @@ let activeZone="";
 let checkedLineItems=new Set();
 let hasFirstLoad=false;
 let orderTimers={};
+let renderedOrderItems=new Map();
 let leaderboard=JSON.parse(localStorage.getItem("pickTicketLeaderboard")||"[]");
 
 function lineItemKey(it){return it.store+"|"+it.bamboo+"|"+it.strain+"|"+it.cat;}
@@ -605,6 +606,7 @@ arrow.classList.toggle("open");
 }
 
 function renderSheet(zone){
+renderedOrderItems.clear();
 const items=allZoneData[zone]||[];
 const container=document.getElementById("sheetContainer");
 if(!items.length){container.innerHTML=`<div class="pick-sheet"><div class="empty">No items for ${zone} zone</div></div>`;return;}
@@ -637,9 +639,10 @@ let diff=getDifficulty(lineCount);
 let issues=sg.items.filter(i=>i.isIssue).length;
 let boxes=estimateBoxes(zone,sg.items);
 let storeId=`store-${zone.replace(/\s|\//g,"")}-${idx}`;
+renderedOrderItems.set(storeId,sg.items);
 
 let hasIP=sg.items.some(it=>it.isIssue);
-html+=`<div class="store-card${hasIP?" has-ip":""}" data-store-id="${storeId}" data-zone="${zone}" data-order-index="${idx}">`;
+html+=`<div class="store-card${hasIP?" has-ip":""}" data-store-id="${storeId}" data-zone="${zone}">`;
 html+=`<div class="store-row" onclick="toggleDetail('${storeId}')">`;
 html+=`<input type="checkbox" class="store-check" id="${storeId}" data-ship="${sg.shipDate}" checked onclick="event.stopPropagation()" onchange="updateSelectedCount()">`;
 html+=`<span class="store-name">${sg.store}</span>`;
@@ -896,11 +899,10 @@ let card=document.querySelector(`.store-card[data-store-id="${storeId}"]`);
 let zone,zoneItems,clearedItems;
 if(card){
 zone=card.dataset.zone;
-let orderIndex=Number(card.dataset.orderIndex);
 zoneItems=allZoneData[zone]||[];
-let order=buildStoreGroups(zoneItems)[orderIndex];
-if(!order){console.error("Could not find the dashboard order to clear",storeId);return;}
-clearedItems=new Set(order.items);
+const orderItems=renderedOrderItems.get(storeId);
+if(!orderItems){console.error("Could not find the dashboard order to clear",storeId);return;}
+clearedItems=new Set(orderItems);
 }
 try{
 clearLotArchives(bamboo||storeId);
@@ -921,6 +923,7 @@ renderLeaderboard();
 }
 if(card){
 allZoneData[zone]=zoneItems.filter(it=>!clearedItems.has(it));
+renderedOrderItems.delete(storeId);
 card.remove();
 refreshLiveStats();
 }
@@ -1223,7 +1226,7 @@ XLSX.writeFile(wb,"PickTickets_"+today+".xlsx");
 renderLeaderboard();
 
 // Increment APP_VERSION whenever a new version is published to GitHub.
-const APP_VERSION = '1.0.9';
+const APP_VERSION = '1.0.10';
 const REMOTE_BASE = 'https://raw.githubusercontent.com/mrmandon/pickticket/main/';
 const REMOTE_FILE = 'MyPickTicketDashboard.html';
 const REMOTE_STATUS = 'status.txt';
