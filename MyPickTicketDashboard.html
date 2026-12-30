@@ -867,22 +867,23 @@ renderStats();
 renderTabs(["Flower","Joints","Vape / Concentrate","Rosin"]);
 }
 
-function clearAllLotArchives(){
+function clearLotArchives(orderKey){
+  const targetKey=orderKey?'lotArchive_'+orderKey:null;
   const archiveKeys=[];
   for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
-    if(key&&key.startsWith('lotArchive_'))archiveKeys.push(key);
+    if(key&&key.startsWith('lotArchive_')&&(!targetKey||key===targetKey))archiveKeys.push(key);
   }
   archiveKeys.forEach(key=>localStorage.removeItem(key));
   for(let i=0;i<localStorage.length;i++){
     const key=localStorage.key(i);
-    if(key&&key.startsWith('lotArchive_'))throw new Error('Saved lot history could not be cleared.');
+    if(key&&key.startsWith('lotArchive_')&&(!targetKey||key===targetKey))throw new Error('Saved lot history could not be cleared.');
   }
 }
 
 function resetDashboard(){
   try{
-    clearAllLotArchives();
+    clearLotArchives();
     location.reload();
   }catch(e){
     console.error('Could not clear saved lot history',e);
@@ -901,6 +902,13 @@ let order=buildStoreGroups(zoneItems)[orderIndex];
 if(!order){console.error("Could not find the dashboard order to clear",storeId);return;}
 clearedItems=new Set(order.items);
 }
+try{
+clearLotArchives(bamboo||storeId);
+}catch(e){
+console.error("Could not clear saved lot history for order",bamboo||storeId,e);
+alert("Could not clear saved label history for this order. Check browser storage permissions and try again.");
+return;
+}
 let t=orderTimers[storeId];
 let timeMs=t?(t.running?t.elapsed+(Date.now()-t.start):t.elapsed):0;
 if(t&&t.interval)clearInterval(t.interval);
@@ -911,7 +919,6 @@ leaderboard.sort((a,b)=>a.timeMs-b.timeMs||b.units-a.units);
 localStorage.setItem("pickTicketLeaderboard",JSON.stringify(leaderboard));
 renderLeaderboard();
 }
-localStorage.removeItem('lotArchive_' + (bamboo || storeId));
 if(card){
 allZoneData[zone]=zoneItems.filter(it=>!clearedItems.has(it));
 card.remove();
